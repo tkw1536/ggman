@@ -24,7 +24,7 @@ To install, add the following to '.zshrc' or '.bashrc':
 
 Provided aliases:
 
-- 'ggcd PATTERN' => cd into the first repository matching PATTERN
+- 'ggcd PATTERN' => cd into the first repository matching PATTERN; without PATTERN, cd to the root of the current ggman-controlled repository
 - 'gg PATTERN CMD' / 'ggdo PATTERN CMD' => run CMD in the first repository matching PATTERN
 - 'ggclone URL' => clone repository and cd into it; skips clone if already exists
 - 'ggshow PATTERN' => like ggcd, but also prints the HEAD commit

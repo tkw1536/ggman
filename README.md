@@ -136,8 +136,9 @@ eval "$(ggman shellrc)"
 #### ggcd
 
 `ggcd` allows 'cd'-ing into a directory given a repository name.
-For example, `ggcd gitforge.example/hello/world` will cd into the directory where the `gitforge.example/hello/world` repository is checked out. 
+For example, `ggcd gitforge.example/hello/world` will cd into the directory where the `gitforge.example/hello/world` repository is checked out.
 This also works with any pattern matching a repository, e.g. `ggcd world` will cd into the first repository matching `world`.
+Without arguments, `ggcd` cds into the root of the current ggman-controlled repository, and does nothing (exiting non-zero) if there is none.
 
 #### gg and ggdo
 
@@ -532,6 +533,7 @@ Command `Long` descriptions follow these conventions:
 
 - add `--parallel` / `-p` to `ggman fetch` and `ggman pull`
 - print an end-of-run success/failure summary for `fetch` and `pull`
+- `ggcd` without arguments cds to the root of the current ggman-controlled repository
 
 ### 1.29.0 (Released [Oct 12 2026](https://github.com/tkw1536/ggman/releases/tag/v1.29.0))
 

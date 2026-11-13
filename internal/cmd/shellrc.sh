@@ -30,11 +30,21 @@ fi
 
 # ggcd allows 'cd'-ing into a directory given a repository name
 # e.g ggcd gitforge.example/hello/world will cd into the directory where the
-# 'gitforge.example/hello/world' repository is checked out. 
+# 'gitforge.example/hello/world' repository is checked out.
 #
 # This also works with short names, e.g. "ggcd world" will cd into the first
 # repository matching "world".
+#
+# Without arguments, cds into the root of the ggman-controlled repository in
+# the current directory. Does nothing (with a non-zero exit code) if the
+# current directory is not inside one.
 ggcd () {
+	if [ $# -eq 0 ]; then
+		REPO="$(ggman here 2>/dev/null)" || return $?
+		echo "$REPO"
+		cd "$REPO" || return $?
+		return
+	fi
 	ggdo "$1" cd
 }
 
