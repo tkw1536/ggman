@@ -534,6 +534,12 @@ Command `Long` descriptions follow these conventions:
 - add `--parallel` / `-p` to `ggman fetch` and `ggman pull`
 - print an end-of-run success/failure summary for `fetch` and `pull`
 - `ggcd` without arguments cds to the root of the current ggman-controlled repository
+- improve `ggman shellrc` helpers
+	- avoid leaking shell variables (`REPO`, `PATTERN`, `DEST`)
+	- preserve stderr in `ggdo` and `ggshow`
+	- handle missing arguments in `ggcode`, `ggcursor`, and `ggclone`
+	- support flags before the URL in `ggclone`
+	- add tests on CI
 - minor bug fixes
 
 ### 1.29.0 (Released [Oct 12 2026](https://github.com/tkw1536/ggman/releases/tag/v1.29.0))
