@@ -156,7 +156,7 @@ The goals and principles of ggman are:
 				Use:   "require",
 				Short: "Require a remote git repository to be installed locally",
 			},
-			Expansion: []string{"clone", "--", "--force"},
+			Expansion: []string{"clone", "--force"},
 		},
 		{
 			Command: &cobra.Command{

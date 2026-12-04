@@ -55,7 +55,7 @@ type Env struct {
 // Normalization returns the path Normalization used by this environment.
 func (env *Env) Normalization() path.Normalization {
 	switch strings.ToLower(env.Vars.GGNORM) {
-	case "exact":
+	case "exact", "none":
 		return path.NoNorm
 	case "fold":
 		return path.FoldNorm
@@ -307,26 +307,26 @@ func (env *Env) At(ctx context.Context, p string) (repo, worktree string, err er
 
 	// find the absolute path that p points to
 	// so that we can start searching
-	path, err := env.Abs(p)
+	absPath, err := env.Abs(p)
 	if err != nil {
 		return "", "", fmt.Errorf("%w %q", errNotResolved, p)
 	}
 
-	// start recursively searching, starting at 'path' doing at most count iterations.
+	// start recursively searching, starting at 'absPath' doing at most count iterations.
 	// the regular exit condition is that repo should be the root of a repository.
 	// we additionally need to check that the path is inside of the root.
-	repo = path
+	repo = absPath
 	count := atMaxIterCount
 	for !env.Git.IsRepository(ctx, repo) {
 		count--
 		repo = filepath.Join(repo, "..")
-		if !strings.HasPrefix(repo, root) || root == "" || root == "/" || count == 0 {
+		if !path.HasChild(root, repo) || root == "" || root == "/" || count == 0 {
 			return "", "", fmt.Errorf("%w %q", errNotResolved, p)
 		}
 	}
 
 	// we have found the worktree path and the repository.
-	worktree, err = filepath.Rel(repo, path)
+	worktree, err = filepath.Rel(repo, absPath)
 	if err != nil {
 		return "", "", fmt.Errorf("%w %q", errNotResolved, root)
 	}

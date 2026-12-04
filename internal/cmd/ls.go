@@ -206,10 +206,14 @@ func (l *ls) outputExport(cmd *cobra.Command, repos []Repo) error {
 	}
 
 	for _, repo := range repos {
+		remote := repo.Remote
+		if l.Canonical {
+			remote = repo.Canonical
+		}
 		if _, err := fmt.Fprintf(w, "mkdir -p %s\n", shellescape.Quote(repo.Relative)); err != nil {
 			return fmt.Errorf("%w: %w", errGenericOutput, err)
 		}
-		if _, err := fmt.Fprintf(w, "git clone %s %s\n", shellescape.Quote(repo.Remote), shellescape.Quote(repo.Relative)); err != nil {
+		if _, err := fmt.Fprintf(w, "git clone %s %s\n", shellescape.Quote(remote), shellescape.Quote(repo.Relative)); err != nil {
 			return fmt.Errorf("%w: %w", errGenericOutput, err)
 		}
 	}
@@ -281,10 +285,6 @@ func (l *ls) getRepositories(cmd *cobra.Command, environment *env.Env) ([]Repo, 
 
 	// list all the repositories.
 	repos, scores := environment.RepoScores(cmd.Context(), true)
-	if l.Limit > 0 && len(repos) > l.Limit {
-		repos = repos[:l.Limit]
-		scores = scores[:l.Limit]
-	}
 
 	infos := make([]Repo, len(repos))
 
@@ -297,9 +297,13 @@ func (l *ls) getRepositories(cmd *cobra.Command, environment *env.Env) ([]Repo, 
 	}
 	wg.Wait()
 
-	return collection.KeepFunc(infos, func(repo Repo) bool {
+	valid := collection.KeepFunc(infos, func(repo Repo) bool {
 		return repo.valid
-	}), nil
+	})
+	if l.Limit > 0 && len(valid) > l.Limit {
+		valid = valid[:l.Limit]
+	}
+	return valid, nil
 }
 
 // getRepository returns information about a single repository in accordance with flags.

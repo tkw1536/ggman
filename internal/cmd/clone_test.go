@@ -287,3 +287,45 @@ func TestCommandClone_ForgeTreeAutoBranch(t *testing.T) {
 		t.Errorf("HEAD = %q, want %q", got, "dev")
 	}
 }
+
+//nolint:tparallel,paralleltest
+func TestCommandRequire(t *testing.T) {
+	t.Parallel()
+
+	mock := mockenv.NewMockEnv(t)
+	mock.Register("https://gitforge.example/hello/world.git", "git@gitforge.example:hello/world.git")
+
+	tests := []struct {
+		name       string
+		args       []string
+		wantCode   uint8
+		wantStdout string
+		wantStderr string
+	}{
+		{
+			"require repository that doesn't exist yet",
+			[]string{"require", "https://gitforge.example/hello/world.git"},
+			0,
+			"Cloning \"git@gitforge.example:hello/world.git\" into \"${GGROOT gitforge.example hello world}\" ...\n",
+			"",
+		},
+		{
+			"require repository that already exists",
+			[]string{"require", "https://gitforge.example/hello/world.git"},
+			0,
+			"Cloning \"git@gitforge.example:hello/world.git\" into \"${GGROOT gitforge.example hello world}\" ...\nClone already exists in target location, done.\n",
+			"",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			code, stdout, stderr := mock.Run(t, nil, cmd.NewCommand, "", "", tt.args...)
+			if code != tt.wantCode {
+				t.Errorf("Code = %d, wantCode = %d", code, tt.wantCode)
+			}
+			mock.AssertOutput(t, "Stdout", stdout, tt.wantStdout)
+			mock.AssertOutput(t, "Stderr", stderr, tt.wantStderr)
+		})
+	}
+}

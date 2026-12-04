@@ -150,6 +150,7 @@ func TestEnv_Local_Exact(t *testing.T) {
 		{"ssh://user@server.com:1234/repo", "exact", filepath.Join(root, "server.com", "user", "repo")},
 
 		{"ssh://server.com/hello/world", "exact", filepath.Join(root, "server.com", "hello", "world")}, // don't use existing case
+		{"ssh://server.com/hello/world", "none", filepath.Join(root, "server.com", "hello", "world")},  // alias for exact
 
 		// fold
 		{"git@gitforge.example/user/repo", "fold", filepath.Join(root, "gitforge.example", "user", "repo")},
@@ -205,6 +206,20 @@ func TestEnv_At(t *testing.T) {
 		panic(err)
 	}
 
+	// sibling is a repository outside root that shares root's path prefix
+	sibling := root + "-other"
+	if err := os.MkdirAll(sibling, 0750); err != nil {
+		panic(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(sibling) })
+	if testutil.NewTestRepoAt(sibling, "") == nil {
+		panic("Failed to create sibling test repository")
+	}
+	siblingSub := filepath.Join(sibling, "sub")
+	if err := os.MkdirAll(siblingSub, 0750); err != nil {
+		panic(err)
+	}
+
 	tests := []struct {
 		name         string
 		path         string
@@ -216,6 +231,7 @@ func TestEnv_At(t *testing.T) {
 		{"no repository in group root", group, "", "", true},
 		{"repository in repo", repo, repo, ".", false},
 		{"repository in repo/sub", sub, repo, "sub", false},
+		{"sibling directory with shared root prefix", siblingSub, "", "", true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
