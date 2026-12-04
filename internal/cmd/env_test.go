@@ -1,14 +1,18 @@
 package cmd_test
 
-//spellchecker:words testing ggman internal mockenv
+//spellchecker:words slices strings testing github cobra ggman internal mockenv
 import (
+	"slices"
+	"strings"
 	"testing"
 
+	"github.com/spf13/cobra"
 	"go.tkw01536.de/ggman/internal/cmd"
+	"go.tkw01536.de/ggman/internal/env"
 	"go.tkw01536.de/ggman/internal/mockenv"
 )
 
-//spellchecker:words workdir GGROOT
+//spellchecker:words workdir GGROOT ggroot
 
 func TestCommandEnv(t *testing.T) {
 	t.Parallel()
@@ -136,6 +140,70 @@ func TestCommandEnv(t *testing.T) {
 			}
 			mock.AssertOutput(t, "Stdout", stdout, tt.wantStdout)
 			mock.AssertOutput(t, "Stderr", stderr, tt.wantStderr)
+		})
+	}
+}
+
+func TestCommandEnv_ValidArgsFunction(t *testing.T) {
+	t.Parallel()
+
+	envCmd := cmd.NewEnvCommand()
+	allVars := env.GetUserVariables()
+
+	wantAll := make([]cobra.Completion, 0, len(allVars))
+	wantGG := make([]cobra.Completion, 0, len(allVars))
+	wantWithoutGGROOT := make([]cobra.Completion, 0, len(allVars))
+	for _, v := range allVars {
+		c := cobra.CompletionWithDesc(v.Key, v.Description)
+		wantAll = append(wantAll, c)
+		if strings.HasPrefix(strings.ToLower(v.Key), "gg") {
+			wantGG = append(wantGG, c)
+		}
+		if !strings.EqualFold(v.Key, "GGROOT") {
+			wantWithoutGGROOT = append(wantWithoutGGROOT, c)
+		}
+	}
+
+	tests := []struct {
+		name       string
+		args       []string
+		toComplete string
+		want       []cobra.Completion
+	}{
+		{
+			name:       "all variables when empty",
+			toComplete: "",
+			want:       wantAll,
+		},
+		{
+			name:       "case-insensitive prefix filter",
+			toComplete: "gg",
+			want:       wantGG,
+		},
+		{
+			name:       "excludes already provided variables",
+			args:       []string{"ggroot"},
+			toComplete: "",
+			want:       wantWithoutGGROOT,
+		},
+		{
+			name:       "no matches",
+			toComplete: "nonexistent",
+			want:       []cobra.Completion{},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, directive := envCmd.ValidArgsFunction(envCmd, tt.args, tt.toComplete)
+			if directive != cobra.ShellCompDirectiveNoFileComp {
+				t.Errorf("directive = %v, want %v", directive, cobra.ShellCompDirectiveNoFileComp)
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("got = %v, want %v", got, tt.want)
+			}
 		})
 	}
 }

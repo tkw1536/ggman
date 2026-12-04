@@ -3,7 +3,6 @@ package cmd
 //spellchecker:words github cobra ggman internal pkglib exit
 import (
 	"fmt"
-	"os"
 
 	"github.com/spf13/cobra"
 	"go.tkw01536.de/ggman/internal/env"
@@ -99,13 +98,13 @@ func (c *completion) Exec(cmd *cobra.Command, args []string) error {
 	var err error
 	switch args[0] {
 	case "bash":
-		err = cmd.Root().GenBashCompletion(os.Stdout)
+		err = cmd.Root().GenBashCompletion(cmd.OutOrStdout())
 	case "zsh":
-		err = cmd.Root().GenZshCompletion(os.Stdout)
+		err = cmd.Root().GenZshCompletion(cmd.OutOrStdout())
 	case "fish":
-		err = cmd.Root().GenFishCompletion(os.Stdout, true)
+		err = cmd.Root().GenFishCompletion(cmd.OutOrStdout(), true)
 	case "powershell":
-		err = cmd.Root().GenPowerShellCompletionWithDesc(os.Stdout)
+		err = cmd.Root().GenPowerShellCompletionWithDesc(cmd.OutOrStdout())
 	default:
 		panic("never reached")
 	}

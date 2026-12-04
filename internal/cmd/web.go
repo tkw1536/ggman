@@ -54,6 +54,25 @@ For example
 opens the current repository on pkg.go.dev.
 The '--list-bases' flag shows supported base URLs.`,
 		Args: cobra.MaximumNArgs(1),
+		ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+			if len(args) > 0 {
+				return nil, cobra.ShellCompDirectiveNoFileComp
+			}
+
+			bases := make([]string, 0, len(WebBuiltInBases))
+			for key := range WebBuiltInBases {
+				bases = append(bases, key)
+			}
+			slices.Sort(bases)
+
+			completions := make([]cobra.Completion, 0, len(bases))
+			for _, name := range bases {
+				if strings.HasPrefix(name, toComplete) {
+					completions = append(completions, cobra.CompletionWithDesc(name, WebBuiltInBases[name].URL))
+				}
+			}
+			return completions, cobra.ShellCompDirectiveNoFileComp
+		},
 
 		PreRunE: impl.ParseArgs,
 		RunE:    impl.Exec,

@@ -540,6 +540,7 @@ Command `Long` descriptions follow these conventions:
 	- handle missing arguments in `ggcode`, `ggcursor`, and `ggclone`
 	- support flags before the URL in `ggclone`
 	- add tests on CI
+- add dynamic shell completions for `ggman web` bases and `ggman env` variables
 - minor bug fixes
 
 ### 1.29.0 (Released [Oct 12 2026](https://github.com/tkw1536/ggman/releases/tag/v1.29.0))

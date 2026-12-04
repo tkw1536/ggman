@@ -1,20 +1,22 @@
 package cmd_test
 
-//spellchecker:words path filepath testing github config plumbing ggman internal mockenv testutil
+//spellchecker:words path filepath slices testing github config plumbing cobra ggman internal mockenv testutil
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/config"
 	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/spf13/cobra"
 	"go.tkw01536.de/ggman/internal/cmd"
 	"go.tkw01536.de/ggman/internal/mockenv"
 	"go.tkw01536.de/ggman/internal/testutil"
 )
 
-//spellchecker:words workdir reclone godoc tparallel paralleltest worktree
+//spellchecker:words workdir reclone godoc localgodoc tparallel paralleltest worktree
 
 func TestCommandURL(t *testing.T) {
 	t.Parallel()
@@ -508,4 +510,60 @@ func TestCommandURL_MultipleRemotes(t *testing.T) {
 		mock.AssertOutput(t, "feature branch with --remote: Stdout", stdout, forkURL+"\n")
 		mock.AssertOutput(t, "feature branch with --remote: Stderr", stderr, "")
 	})
+}
+
+func TestCommandWeb_ValidArgsFunction(t *testing.T) {
+	t.Parallel()
+
+	webCmd := cmd.NewWebCommand()
+
+	tests := []struct {
+		name       string
+		args       []string
+		toComplete string
+		want       []cobra.Completion
+	}{
+		{
+			name:       "all bases when empty",
+			toComplete: "",
+			want: []cobra.Completion{
+				cobra.CompletionWithDesc("circle", cmd.WebBuiltInBases["circle"].URL),
+				cobra.CompletionWithDesc("godoc", cmd.WebBuiltInBases["godoc"].URL),
+				cobra.CompletionWithDesc("localgodoc", cmd.WebBuiltInBases["localgodoc"].URL),
+				cobra.CompletionWithDesc("travis", cmd.WebBuiltInBases["travis"].URL),
+			},
+		},
+		{
+			name:       "prefix filter",
+			toComplete: "go",
+			want: []cobra.Completion{
+				cobra.CompletionWithDesc("godoc", cmd.WebBuiltInBases["godoc"].URL),
+			},
+		},
+		{
+			name:       "no matches",
+			toComplete: "unknown",
+			want:       []cobra.Completion{},
+		},
+		{
+			name:       "no completions when base already provided",
+			args:       []string{"godoc"},
+			toComplete: "",
+			want:       nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, directive := webCmd.ValidArgsFunction(webCmd, tt.args, tt.toComplete)
+			if directive != cobra.ShellCompDirectiveNoFileComp {
+				t.Errorf("directive = %v, want %v", directive, cobra.ShellCompDirectiveNoFileComp)
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("got = %v, want %v", got, tt.want)
+			}
+		})
+	}
 }

@@ -1,8 +1,9 @@
 package cmd
 
-//spellchecker:words essio shellescape github cobra ggman internal pkglib collection exit
+//spellchecker:words strings essio shellescape github cobra ggman internal pkglib collection exit
 import (
 	"fmt"
+	"strings"
 
 	"al.essio.dev/pkg/shellescape"
 	"github.com/spf13/cobra"
@@ -31,6 +32,26 @@ Providing variable names as arguments restricts output to those variables.
 For example, 'ggman env --raw GGROOT' prints the raw value of '$GGROOT'.
 Variable names are matched case-insensitively.`,
 		Args: cobra.ArbitraryArgs,
+		ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+			seen := make(map[string]bool, len(args))
+			for _, arg := range args {
+				seen[strings.ToLower(arg)] = true
+			}
+
+			prefix := strings.ToLower(toComplete)
+			vars := env.GetUserVariables()
+			completions := make([]cobra.Completion, 0, len(vars))
+			for _, v := range vars {
+				lower := strings.ToLower(v.Key)
+				if seen[lower] {
+					continue
+				}
+				if strings.HasPrefix(lower, prefix) {
+					completions = append(completions, cobra.CompletionWithDesc(v.Key, v.Description))
+				}
+			}
+			return completions, cobra.ShellCompDirectiveNoFileComp
+		},
 
 		PreRunE: impl.ParseArgs,
 		RunE:    impl.Exec,
