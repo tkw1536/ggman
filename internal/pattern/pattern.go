@@ -24,6 +24,11 @@ type Pattern interface {
 
 const globPatternDenyList = "*?\\["
 
+// HasGlob reports whether s contains any special glob pattern characters.
+func HasGlob(s string) bool {
+	return strings.ContainsAny(s, globPatternDenyList)
+}
+
 // NewGlobPattern creates a new case-insensitive pattern that scores strings either using a glob pattern (when it contains special characters) or using fuzzy or exact case-folded equality.
 // This function essentially behaves like GlobPattern, however uses performance optimizations to avoid calls to fnmatch.
 // As a special case, a GlobPattern with the empty string scores any string with the highest possible score.
@@ -33,7 +38,7 @@ func NewGlobPattern(s string, fuzzy bool) Pattern {
 	}
 
 	// when no special characters are contained, we can use an equality pattern
-	if !strings.ContainsAny(s, globPatternDenyList) {
+	if !HasGlob(s) {
 		if fuzzy {
 			return FuzzyFoldPattern(s)
 		}

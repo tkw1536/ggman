@@ -1,15 +1,19 @@
 package cmd
 
-//spellchecker:words github cobra ggman internal pkglib exit
+//spellchecker:words bytes context strings github cobra ggman internal pkglib exit
 import (
+	"bytes"
+	"context"
 	"fmt"
+	"io"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"go.tkw01536.de/ggman/internal/env"
 	"go.tkw01536.de/pkglib/exit"
 )
 
-//spellchecker:words compinit
+//spellchecker:words compinit compdef shellrc ggcd ggcode ggcursor ggshow ggdo funcstack COMPREPLY compgen CWORD esac
 
 func NewCompletionCmd() *cobra.Command {
 	impl := new(completion)
@@ -96,15 +100,16 @@ func (c *completion) ParseArgs(cmd *cobra.Command, args []string) error {
 
 func (c *completion) Exec(cmd *cobra.Command, args []string) error {
 	var err error
+	out := cmd.OutOrStdout()
 	switch args[0] {
 	case "bash":
-		err = cmd.Root().GenBashCompletion(cmd.OutOrStdout())
+		err = genBashCompletionWithShellRC(cmd.Root(), out)
 	case "zsh":
-		err = cmd.Root().GenZshCompletion(cmd.OutOrStdout())
+		err = genZshCompletionWithShellRC(cmd.Root(), out)
 	case "fish":
-		err = cmd.Root().GenFishCompletion(cmd.OutOrStdout(), true)
+		err = cmd.Root().GenFishCompletion(out, true)
 	case "powershell":
-		err = cmd.Root().GenPowerShellCompletionWithDesc(cmd.OutOrStdout())
+		err = cmd.Root().GenPowerShellCompletionWithDesc(out)
 	default:
 		panic("never reached")
 	}
@@ -112,4 +117,112 @@ func (c *completion) Exec(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("%w: %w", errGenericOutput, err)
 	}
 	return nil
+}
+
+const bashRepoCompletion = `
+__ggman_complete_repo()
+{
+    if [[ ${COMP_CWORD} -ne 1 ]]; then
+        return
+    fi
+    local cur="${COMP_WORDS[COMP_CWORD]}"
+    local out
+    out="$(ggman __completeNoDesc --for "${cur}" 2>/dev/null)" || return
+    local directive="${out##*$'\n'}"
+    local items="${out%$'\n'*}"
+    if [[ "${directive}" == "${out}" ]]; then
+        items=""
+    fi
+    if [[ "${directive}" == ":0" ]]; then
+        COMPREPLY=( $(compgen -f -- "${cur}") )
+    else
+        local IFS=$'\n'
+        COMPREPLY=( $(compgen -W "${items}" -- "${cur}") )
+    fi
+}
+complete -F __ggman_complete_repo ggcd ggcode ggcursor ggshow ggdo
+`
+
+func genBashCompletionWithShellRC(root *cobra.Command, out io.Writer) error {
+	if err := root.GenBashCompletion(out); err != nil {
+		return fmt.Errorf("failed to generate bash completion: %w", err)
+	}
+	if _, err := io.WriteString(out, bashRepoCompletion); err != nil {
+		return fmt.Errorf("failed to write shellrc bash completion: %w", err)
+	}
+	return nil
+}
+
+const zshRepoCompletion = `
+_ggman_repo()
+{
+    if (( CURRENT != 2 )); then
+        return
+    fi
+    local cur="${words[2]}"
+    local out directive
+    out="$(ggman __complete --for "${cur}" 2>/dev/null)" || return
+    local -a lines completions
+    lines=("${(@f)out}")
+    directive="${lines[-1]}"
+    lines[-1]=()
+    if [[ "${directive}" == ":0" ]]; then
+        _files
+        return
+    fi
+    local line val desc
+    for line in "${lines[@]}"; do
+        [[ -z "${line}" ]] && continue
+        if [[ "${line}" == *$'\t'* ]]; then
+            val="${line%%$'\t'*}"
+            desc="${line#*$'\t'}"
+            completions+=("${val//:/\\:}:${desc}")
+        else
+            completions+=("${line//:/\\:}")
+        fi
+    done
+    _describe 'repository' completions
+}
+compdef _ggman_repo ggcd ggcode ggcursor ggshow ggdo
+`
+
+func genZshCompletionWithShellRC(root *cobra.Command, out io.Writer) error {
+	var buf bytes.Buffer
+	if err := root.GenZshCompletion(&buf); err != nil {
+		return fmt.Errorf("failed to generate zsh completion: %w", err)
+	}
+
+	const zshFooter = "if [ \"$funcstack[1]\" = \"_ggman\" ]; then\n    _ggman\nfi"
+	const zshFooterWithShellRC = zshRepoCompletion + "\nif [ \"$funcstack[1]\" = \"_ggman\" ]; then\n    case \"$service\" in\n        ggcd|ggcode|ggcursor|ggshow|ggdo)\n            _ggman_repo\n            ;;\n        *)\n            _ggman\n            ;;\n    esac\nfi"
+
+	script := buf.String()
+	script = strings.Replace(script, "#compdef ggman\n", "#compdef ggman ggcd ggcode ggcursor ggshow ggdo\n", 1)
+	if strings.Contains(script, zshFooter) {
+		script = strings.Replace(script, zshFooter, zshFooterWithShellRC, 1)
+	} else {
+		script += zshRepoCompletion
+	}
+
+	if _, err := io.WriteString(out, script); err != nil {
+		return fmt.Errorf("failed to write zsh completion: %w", err)
+	}
+	return nil
+}
+
+// completeForEnv adapts [env.Env.CompletePattern] to Cobra's completion return types.
+func completeForEnv(ctx context.Context, environment *env.Env, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+	items, isLocal := environment.CompletePattern(ctx, toComplete)
+	if isLocal {
+		return nil, cobra.ShellCompDirectiveDefault
+	}
+
+	completions := make([]cobra.Completion, 0, len(items))
+	for _, item := range items {
+		if item.Description != "" {
+			completions = append(completions, cobra.CompletionWithDesc(item.Value, item.Description))
+		} else {
+			completions = append(completions, item.Value)
+		}
+	}
+	return completions, cobra.ShellCompDirectiveNoFileComp
 }

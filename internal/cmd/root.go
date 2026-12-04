@@ -107,6 +107,16 @@ The goals and principles of ggman are:
 	env.SetFlags(root, &flags)
 	env.SetParameters(root, &parameters)
 
+	if err := root.RegisterFlagCompletionFunc("for", func(cmd *cobra.Command, _ []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+		environment, err := env.NewEnv(env.Requirement{NeedsRoot: true}, parameters)
+		if err != nil {
+			return nil, cobra.ShellCompDirectiveNoFileComp
+		}
+		return completeForEnv(cmd.Context(), environment, toComplete)
+	}); err != nil {
+		panic(err)
+	}
+
 	// add all the commands
 	root.AddCommand(
 		NewCanonCommand(),
