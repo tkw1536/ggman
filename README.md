@@ -1,6 +1,6 @@
 # ggman
 
-<!-- spellchecker:words cspec fnmatch ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk localgodoc pflag pkglib POSIX reclone shellrc struct subpackage testutil unsynced worktree wrld hostnames -->
+<!-- spellchecker:words agy cspec fnmatch ggagy ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk localgodoc pflag pkglib POSIX reclone shellrc struct subpackage testutil unsynced worktree wrld hostnames -->
 
 ![CI Status](https://github.com/tkw1536/ggman/workflows/CI/badge.svg)
 
@@ -160,9 +160,9 @@ Furthermore, after finishing the clone, automatically `cd`s into the cloned repo
 ggshow is like ggcd, except that it prints the target directory and also shows the most recent `HEAD` commit.
 This requires a locally installed git.
 
-#### ggcode and ggcursor
+#### ggcode, ggcursor and ggagy
 
-These are aliases to open a project folder in `vscode` and `cursor`, respectively. 
+These are aliases to open a project folder in `vscode`, `cursor`, and Antigravity IDE (`agy-ide`), respectively.
 
 ### Optional: Tab completion
 
@@ -535,15 +535,16 @@ Command `Long` descriptions follow these conventions:
 - print an end-of-run success/failure summary for `fetch` and `pull`
 - `ggcd` without arguments cds to the root of the current ggman-controlled repository
 - improve `ggman shellrc` helpers
+	- add `ggagy` alias to open a repository in Antigravity IDE (`agy-ide`)
 	- avoid leaking shell variables (`REPO`, `PATTERN`, `DEST`)
 	- preserve stderr in `ggdo` and `ggshow`
-	- handle missing arguments in `ggcode`, `ggcursor`, and `ggclone`
+	- handle missing arguments in `ggcode`, `ggcursor`, `ggagy`, and `ggclone`
 	- support flags before the URL in `ggclone`
 	- add tests on CI
 - add dynamic shell completions
 	- complete `ggman web` built-in bases and `ggman env` variable names
 	- complete `--for` repository patterns
-	- complete repository arguments for `ggcd`, `ggcode`, `ggcursor`, `ggshow`, and `ggdo` in bash and zsh
+	- complete repository arguments for `ggcd`, `ggcode`, `ggcursor`, `ggagy`, `ggshow`, and `ggdo` in bash and zsh
 - minor bug fixes
 
 ### 1.29.0 (Released [Oct 12 2026](https://github.com/tkw1536/ggman/releases/tag/v1.29.0))

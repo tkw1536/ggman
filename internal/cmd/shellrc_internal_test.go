@@ -14,7 +14,7 @@ import (
 	"go.tkw01536.de/ggman/internal/mockenv"
 )
 
-//spellchecker:words shellrc ggdo ggcd ggcode ggcursor ggshow ggclone STARTDIR nosec esac mksh yash busybox
+//spellchecker:words shellrc ggdo ggcd ggcode ggcursor ggagy agy ggshow ggclone STARTDIR nosec esac mksh yash busybox
 
 func TestCommandShellRC(t *testing.T) {
 	t.Parallel()
@@ -53,10 +53,15 @@ func TestShellRCFunctions(t *testing.T) {
 
 	startDir := filepath.Join(tmpDir, "start")
 	targetDir := filepath.Join(tmpDir, "target")
-	for _, dir := range []string{startDir, targetDir} {
+	binDir := filepath.Join(tmpDir, "bin")
+	for _, dir := range []string{startDir, targetDir, binDir} {
 		if err := os.MkdirAll(dir, 0750); err != nil {
 			t.Fatalf("MkdirAll(%q) error = %v", dir, err)
 		}
+	}
+	agyStub := filepath.Join(binDir, "agy-ide")
+	if err := os.WriteFile(agyStub, []byte("#!/bin/sh\nprintf 'agy-ide:%s\\n' \"$*\"\n"), 0700); err != nil { /* #nosec G306 -- test executable stub */
+		t.Fatalf("WriteFile(%q) error = %v", agyStub, err)
 	}
 
 	tests := []struct {
@@ -149,6 +154,25 @@ printf 'PATTERN=%s\n' "$PATTERN"
 			wantCode:   1,
 			wantStdout: "",
 			wantStderr: "Usage: ggcursor <pattern> [args...]\n",
+		},
+		{
+			name:       "ggagy with no arguments prints usage",
+			script:     `ggagy`,
+			wantCode:   1,
+			wantStdout: "",
+			wantStderr: "Usage: ggagy <pattern> [args...]\n",
+		},
+		{
+			name: "ggagy forwards pattern and extra arguments",
+			script: `
+PATTERN=keep
+ggman () { echo "$TARGET"; }
+ggagy world --new-window
+printf 'PATTERN=%s\n' "$PATTERN"
+`,
+			wantCode:   0,
+			wantStdout: targetDir + "\nagy-ide:--new-window " + targetDir + "\nPATTERN=keep\n",
+			wantStderr: "",
 		},
 		{
 			name: "ggshow runs git show without changing directory",
@@ -273,6 +297,7 @@ ggclone --exact-url https://gitforge.example/hello/world.git && pwd
 					cmd := exec.CommandContext(t.Context(), shellPath, args...) /* #nosec G204 -- test harness */
 					cmd.Dir = startDir
 					cmd.Env = append(os.Environ(),
+						"PATH="+binDir+string(os.PathListSeparator)+os.Getenv("PATH"),
 						"PWD="+startDir,
 						"SHELLRC="+rcFile,
 						"TARGET="+targetDir,

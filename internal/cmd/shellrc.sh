@@ -1,5 +1,5 @@
 # shellcheck shell=sh
-# spellchecker:words ggcd ggshow ggcode ggclone ggman ggdo ggcursor
+# spellchecker:words ggcd ggshow ggcode ggclone ggman ggdo ggcursor ggagy agy
 
 # This file contains useful shell aliases by ggman. 
 # The comment above says to check against sh, but this is only for IDE support. 
@@ -87,6 +87,20 @@ ggcursor () {
 	_ggman_pattern="$1"
 	shift
 	ggdo "$_ggman_pattern" cursor "$@"
+	_ggman_rc=$?
+	unset _ggman_pattern
+	return "$_ggman_rc"
+}
+
+# ggagy is like 'gg $1 agy-ide'
+ggagy () {
+	if [ $# -lt 1 ]; then
+		echo "Usage: ggagy <pattern> [args...]" >&2
+		return 1
+	fi
+	_ggman_pattern="$1"
+	shift
+	ggdo "$_ggman_pattern" agy-ide "$@"
 	_ggman_rc=$?
 	unset _ggman_pattern
 	return "$_ggman_rc"

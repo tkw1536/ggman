@@ -13,7 +13,7 @@ import (
 	"go.tkw01536.de/pkglib/exit"
 )
 
-//spellchecker:words compinit compdef shellrc ggcd ggcode ggcursor ggshow ggdo funcstack COMPREPLY compgen CWORD esac
+//spellchecker:words compinit compdef shellrc ggcd ggcode ggcursor ggagy ggshow ggdo funcstack COMPREPLY compgen CWORD esac
 
 func NewCompletionCmd() *cobra.Command {
 	impl := new(completion)
@@ -140,7 +140,7 @@ __ggman_complete_repo()
         COMPREPLY=( $(compgen -W "${items}" -- "${cur}") )
     fi
 }
-complete -F __ggman_complete_repo ggcd ggcode ggcursor ggshow ggdo
+complete -F __ggman_complete_repo ggcd ggcode ggcursor ggagy ggshow ggdo
 `
 
 func genBashCompletionWithShellRC(root *cobra.Command, out io.Writer) error {
@@ -183,7 +183,7 @@ _ggman_repo()
     done
     _describe 'repository' completions
 }
-compdef _ggman_repo ggcd ggcode ggcursor ggshow ggdo
+compdef _ggman_repo ggcd ggcode ggcursor ggagy ggshow ggdo
 `
 
 func genZshCompletionWithShellRC(root *cobra.Command, out io.Writer) error {
@@ -193,10 +193,10 @@ func genZshCompletionWithShellRC(root *cobra.Command, out io.Writer) error {
 	}
 
 	const zshFooter = "if [ \"$funcstack[1]\" = \"_ggman\" ]; then\n    _ggman\nfi"
-	const zshFooterWithShellRC = zshRepoCompletion + "\nif [ \"$funcstack[1]\" = \"_ggman\" ]; then\n    case \"$service\" in\n        ggcd|ggcode|ggcursor|ggshow|ggdo)\n            _ggman_repo\n            ;;\n        *)\n            _ggman\n            ;;\n    esac\nfi"
+	const zshFooterWithShellRC = zshRepoCompletion + "\nif [ \"$funcstack[1]\" = \"_ggman\" ]; then\n    case \"$service\" in\n        ggcd|ggcode|ggcursor|ggagy|ggshow|ggdo)\n            _ggman_repo\n            ;;\n        *)\n            _ggman\n            ;;\n    esac\nfi"
 
 	script := buf.String()
-	script = strings.Replace(script, "#compdef ggman\n", "#compdef ggman ggcd ggcode ggcursor ggshow ggdo\n", 1)
+	script = strings.Replace(script, "#compdef ggman\n", "#compdef ggman ggcd ggcode ggcursor ggagy ggshow ggdo\n", 1)
 	if strings.Contains(script, zshFooter) {
 		script = strings.Replace(script, zshFooter, zshFooterWithShellRC, 1)
 	} else {
