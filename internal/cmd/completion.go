@@ -144,7 +144,7 @@ complete -F __ggman_complete_repo ggcd ggcode ggcursor ggagy ggshow ggdo
 `
 
 func genBashCompletionWithShellRC(root *cobra.Command, out io.Writer) error {
-	if err := root.GenBashCompletion(out); err != nil {
+	if err := root.GenBashCompletionV2(out, true); err != nil {
 		return fmt.Errorf("failed to generate bash completion: %w", err)
 	}
 	if _, err := io.WriteString(out, bashRepoCompletion); err != nil {
