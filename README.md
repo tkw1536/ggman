@@ -547,6 +547,7 @@ Command `Long` descriptions follow these conventions:
 	- complete repository arguments for `ggcd`, `ggcode`, `ggcursor`, `ggagy`, `ggshow`, and `ggdo` in bash and zsh
 - Makefile and CI improvements
 	- run `go test -race` instead of plain `go test` in `make test`
+	- avoid duplicate `spellcheck` run in CI
 - minor bug fixes
 
 ### 1.29.0 (Released [Oct 12 2026](https://github.com/tkw1536/ggman/releases/tag/v1.29.0))

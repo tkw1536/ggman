@@ -21,10 +21,8 @@ jobs:
         run: npm install -g cspell
       - name: Install shellcheck
         run: sudo apt-get install -y shellcheck
-      - name: Run 'make spellcheck'
-        run: make spellcheck
-      - name: Run 'make lint'
-        run: make lint
+      - name: Spellcheck and Lint
+        run: make spellcheck lint
   test:
     strategy:
       matrix:
