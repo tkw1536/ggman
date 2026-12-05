@@ -30,7 +30,7 @@ func NewCommand(ctx context.Context, parameters env.Parameters) *cobra.Command {
 		Use:     "ggman",
 		Version: ggman.BuildVersion,
 		Aliases: []string{os.Args[0]},
-		Short:   "A golang tool that can manage all your git repositories. ",
+		Short:   "A golang tool that can manage all your git repositories.",
 		Long: `ggman is a tool to manage all your git repositories.
 
 #### What is ggman?
@@ -83,7 +83,7 @@ The goals and principles of ggman are:
 		pflags.StringArrayVarP(&flags.FromFile, "from-file", "I", flags.FromFile, "filter list of repositories to only those matching filters from the given file. File should contain one filter per line, with common comment chars being ignored")
 		pflags.BoolVarP(&flags.NoFuzzyFilter, "no-fuzzy-filter", "N", flags.NoFuzzyFilter, "disable fuzzy matching for filters")
 
-		pflags.BoolVarP(&flags.Here, "here", "H", flags.Here, "filter list of repositories to only contain those that are in the current directory or subtree. alias for \"-p .\"")
+		pflags.BoolVarP(&flags.Here, "here", "H", flags.Here, "filter list of repositories to only contain those that are in the current directory or subtree. alias for \"--path .\"")
 		pflags.StringArrayVarP(&flags.Path, "path", "P", flags.Path, "filter list of repositories to only contain those that are in or under the specified path. may be used multiple times")
 
 		pflags.BoolVarP(&flags.Dirty, "dirty", "D", flags.Dirty, "filter list of repositories to only contain repositories with uncommitted changes")

@@ -209,7 +209,7 @@ func (impl *defaultGitWrapper) Clone(ctx context.Context, stream stream.IOStream
 
 	// make the parent directory to clone the repository into
 	if err := os.MkdirAll(filepath.Join(clonePath, ".."), dirs.NewModBits); err != nil {
-		return fmt.Errorf("failed to crete parent directory: %w", err)
+		return fmt.Errorf("failed to create parent directory: %w", err)
 	}
 
 	// run the clone code and return
