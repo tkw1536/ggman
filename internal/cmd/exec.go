@@ -107,7 +107,7 @@ func (e *exe) execReal(cmd *cobra.Command, environment *env.Env) (err error) {
 	}
 
 	// schedule each command to be run in parallel by using a semaphore!
-	err = sema.Schedule(func(i uint64) error {
+	err = sema.Schedule(func(i uint64) (callErr error) {
 		repo := repos[i]
 
 		io := streamFromCommand(cmd)
@@ -118,8 +118,8 @@ func (e *exe) execReal(cmd *cobra.Command, environment *env.Env) (err error) {
 				if errClose == nil {
 					return
 				}
-				if err == nil {
-					err = errClose
+				if callErr == nil {
+					callErr = errClose
 				}
 			}()
 			io = io.Streams(line, line, nil, 0).NonInteractive()

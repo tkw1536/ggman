@@ -93,7 +93,7 @@ func reposParallel(
 
 	var okAtomic, failedAtomic atomic.Int64
 
-	err = sema.Schedule(func(i uint64) error {
+	err = sema.Schedule(func(i uint64) (callErr error) {
 		repo := repos[i]
 
 		line := st.OpenLine(repo+": ", "")
@@ -102,8 +102,8 @@ func reposParallel(
 			if errClose == nil {
 				return
 			}
-			if err == nil {
-				err = fmt.Errorf("%w: %w", errOutput, errClose)
+			if callErr == nil {
+				callErr = fmt.Errorf("%w: %w", errOutput, errClose)
 			}
 		}()
 
