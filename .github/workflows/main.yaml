@@ -61,5 +61,6 @@ jobs:
         with:
           files: |
             dist/ggman
+            dist/ggman_linux_arm64
             dist/ggman_mac
             dist/ggman.exe

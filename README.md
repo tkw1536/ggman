@@ -548,6 +548,8 @@ Command `Long` descriptions follow these conventions:
 - Makefile and CI improvements
 	- run `go test -race` instead of plain `go test` in `make test`
 	- avoid duplicate `spellcheck` run in CI
+	- build and upload `linux/arm64` (`ggman_linux_arm64`) release binary
+	- drop unused Intel macOS (`ggman_mac_intel`) build target
 - minor bug fixes
 
 ### 1.29.0 (Released [Oct 12 2026](https://github.com/tkw1536/ggman/releases/tag/v1.29.0))
