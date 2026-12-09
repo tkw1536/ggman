@@ -1,6 +1,6 @@
 # ggman
 
-<!-- spellchecker:words agy cspec fnmatch ggagy ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk localgodoc pflag pkglib POSIX reclone shellrc struct subpackage testutil unsynced worktree wrld hostnames -->
+<!-- spellchecker:words agy cspec fnmatch ggagy ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk localgodoc PATHEXT pflag pkglib POSIX reclone shellrc struct subpackage testutil unsynced worktree wrld hostnames -->
 
 ![CI Status](https://github.com/tkw1536/ggman/workflows/CI/badge.svg)
 
@@ -550,6 +550,7 @@ Command `Long` descriptions follow these conventions:
 	- avoid duplicate `spellcheck` run in CI
 	- build and upload `linux/arm64` (`ggman_linux_arm64`) release binary
 	- drop unused Intel macOS (`ggman_mac_intel`) build target
+- respect `PATHEXT` when locating native `git` on Windows (defaulting to `.COM;.EXE;.BAT;.CMD`)
 - add a bunch new tests
 - minor bug fixes
 

@@ -273,7 +273,7 @@ func TestCompleteForEnv(t *testing.T) {
 	mock.Clone(t.Context(), "user@server.com/repo", "server.com", "user", "repo")
 
 	environment := &env.Env{
-		Git:    git.NewGitFromPlumbing(nil, ""),
+		Git:    git.NewGitFromPlumbing(nil, "", nil),
 		Root:   mock.Resolve(),
 		Filter: env.NoFilter,
 	}

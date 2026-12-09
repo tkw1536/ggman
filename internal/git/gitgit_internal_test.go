@@ -22,7 +22,7 @@ func newTestGitGit(t *testing.T) *gitgit {
 		t.Skip("git not found in PATH")
 	}
 
-	gg := &gitgit{gitPath: os.Getenv("PATH")}
+	gg := &gitgit{searchPath: os.Getenv("PATH"), exts: []string{".com", ".exe", ".bat", ".cmd"}}
 	if err := gg.Init(); err != nil {
 		t.Fatalf("gitgit.Init() error = %v", err)
 	}
@@ -32,10 +32,19 @@ func newTestGitGit(t *testing.T) *gitgit {
 func Test_gitgit_findGitByExtension(t *testing.T) {
 	t.Parallel()
 
-	dirWithFile := testlib.TempDirAbs(t)
-	gitExe := filepath.Join(dirWithFile, "git.exe")
+	dirWithExe := testlib.TempDirAbs(t)
+	gitExe := filepath.Join(dirWithExe, "git.exe")
 	if err := os.WriteFile(gitExe, []byte{}, 0600); err != nil {
 		t.Fatalf("WriteFile() error = %v", err)
+	}
+
+	dirWithBoth := testlib.TempDirAbs(t)
+	bothCom := filepath.Join(dirWithBoth, "git.com")
+	bothExe := filepath.Join(dirWithBoth, "git.exe")
+	for _, f := range []string{bothCom, bothExe} {
+		if err := os.WriteFile(f, []byte{}, 0600); err != nil {
+			t.Fatalf("WriteFile(%q) error = %v", f, err)
+		}
 	}
 
 	dirWithSubdir := testlib.TempDirAbs(t)
@@ -48,20 +57,24 @@ func Test_gitgit_findGitByExtension(t *testing.T) {
 	tests := []struct {
 		name    string
 		path    string
+		exts    []string
 		want    string
 		wantErr error
 	}{
-		{"finds git.exe file", dirWithFile, gitExe, nil},
-		{"skips directory named git.exe", dirWithSubdir + string(os.PathListSeparator) + dirWithFile, gitExe, nil},
-		{"returns ErrNotFound when missing", emptyDir, "", exec.ErrNotFound},
+		{"finds git.exe file", dirWithExe, []string{"exe"}, gitExe, nil},
+		{"accepts leading dot and skips empty entries", dirWithExe, []string{"", ".cmd", ".exe"}, gitExe, nil},
+		{"respects extension priority (com before exe)", dirWithBoth, []string{".com", ".exe"}, bothCom, nil},
+		{"respects extension priority (exe before com)", dirWithBoth, []string{".exe", ".com"}, bothExe, nil},
+		{"skips directory named git.exe", dirWithSubdir + string(os.PathListSeparator) + dirWithExe, []string{"exe"}, gitExe, nil},
+		{"returns ErrNotFound when missing", emptyDir, []string{"exe", "cmd"}, "", exec.ErrNotFound},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			gg := &gitgit{gitPath: tt.path}
-			got, err := gg.findGitByExtension([]string{"exe"})
+			gg := &gitgit{searchPath: tt.path}
+			got, err := gg.findGitByExtension(tt.exts)
 			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("err = %v, want %v", err, tt.wantErr)
 			}

@@ -238,7 +238,7 @@ func TestEnv_At(t *testing.T) {
 			t.Parallel()
 
 			env := env.Env{
-				Git:  git.NewGitFromPlumbing(nil, ""),
+				Git:  git.NewGitFromPlumbing(nil, "", nil),
 				Root: root,
 			}
 			gotRepo, gotWorktree, err := env.At(t.Context(), tt.path)
@@ -293,7 +293,7 @@ func TestEnv_AtRoot(t *testing.T) {
 			t.Parallel()
 
 			env := env.Env{
-				Git:  git.NewGitFromPlumbing(nil, ""),
+				Git:  git.NewGitFromPlumbing(nil, "", nil),
 				Root: root,
 			}
 			gotRepo, err := env.AtRoot(t.Context(), tt.path)
@@ -390,7 +390,7 @@ func TestEnv_ScanRepos(t *testing.T) {
 
 			env := env.Env{
 				Root: root,
-				Git:  git.NewGitFromPlumbing(nil, ""),
+				Git:  git.NewGitFromPlumbing(nil, "", nil),
 
 				Filter: env.NewPatternFilter(tt.Filter, false),
 			}
@@ -467,7 +467,7 @@ func TestEnv_ScanRepos_fuzzy(t *testing.T) {
 
 			env := env.Env{
 				Root: root,
-				Git:  git.NewGitFromPlumbing(nil, ""),
+				Git:  git.NewGitFromPlumbing(nil, "", nil),
 
 				Filter: env.NewPatternFilter(tt.Filter, true),
 			}

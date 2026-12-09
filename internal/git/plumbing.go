@@ -179,9 +179,16 @@ var ErrArgumentsUnsupported = errors.New("Plumbing does not support extra clone 
 // gitgit
 //
 
+// gitgit implements [Plumbing] by delegating supported operations (Clone, Fetch, Pull, IsDirty)
+// to a native git executable, while falling back to the embedded [gogit] implementation for everything else.
+//
+// Callers must populate searchPath (and exts on Windows) and call [gitgit.Init] before invoking other methods.
 type gitgit struct {
 	gogit
-	gitPath string
+
+	searchPath string   // $PATH-formatted list of directories to search for git during Init
+	exts       []string // executable extensions (e.g. ".exe") to check on Windows during Init
+	gitPath    string   // resolved path to the git executable, populated by Init
 }
 
 func (gg *gitgit) Init() (err error) {
@@ -191,7 +198,7 @@ func (gg *gitgit) Init() (err error) {
 
 func (gg *gitgit) findGit() (git string, err error) {
 	if runtime.GOOS == "windows" {
-		return gg.findGitByExtension([]string{"exe"})
+		return gg.findGitByExtension(gg.exts)
 	}
 	return gg.findGitByMode()
 }
@@ -200,39 +207,49 @@ func (gg *gitgit) findGit() (git string, err error) {
 func (gg *gitgit) findGitByMode() (git string, err error) {
 	// this code has been adapted from exec.LookPath in the standard library
 	// it allows using a more generic path variables
-	for _, git := range filepath.SplitList(gg.gitPath) {
-		if git == "" { // unix shell behavior
-			git = "."
+	for _, dir := range filepath.SplitList(gg.searchPath) {
+		if dir == "" { // unix shell behavior
+			dir = "."
 		}
-		git = filepath.Join(git, "git")
-		d, err := os.Stat(git)
+		candidate := filepath.Join(dir, "git")
+		d, err := os.Stat(candidate)
 		if err != nil {
 			continue
 		}
 		if m := d.Mode(); !m.IsDir() && m&0111 != 0 {
-			return git, nil
+			return candidate, nil
 		}
 	}
 	return "", exec.ErrNotFound
 }
 
-// findGitByExtension finds the git executable by looking for a non-directory file named "git.extension" where extension is in ext.
+// findGitByExtension finds the git executable by looking for a non-directory file
+// named "git<ext>" (or "git.<ext>") across gg.searchPath, checking extensions in order.
 func (gg *gitgit) findGitByExtension(exts []string) (git string, err error) {
 	// this code has been adapted from exec.LookPath in the standard library
 	// it allows using a more generic path variables
-	for _, git := range filepath.SplitList(gg.gitPath) {
-		if git == "" { // unix shell behavior
-			git = "."
+	normExts := make([]string, 0, len(exts))
+	for _, ext := range exts {
+		if ext == "" {
+			continue
 		}
-		for _, ext := range exts {
-			git = filepath.Join(git, "git."+ext) // TODO: Case insensitive extensions
-			d, err := os.Stat(git)
-			if err != nil {
+		if ext[0] != '.' {
+			ext = "." + ext
+		}
+		normExts = append(normExts, ext)
+	}
+
+	for _, dir := range filepath.SplitList(gg.searchPath) {
+		if dir == "" { // unix shell behavior
+			dir = "."
+		}
+		for _, ext := range normExts {
+			candidate := filepath.Join(dir, "git"+ext)
+			d, err := os.Stat(candidate)
+			if err != nil || d.IsDir() {
 				continue
 			}
-			if m := d.Mode(); !m.IsDir() {
-				return git, nil
-			}
+			return candidate, nil
 		}
 	}
 	return "", exec.ErrNotFound

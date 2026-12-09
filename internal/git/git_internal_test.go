@@ -19,12 +19,12 @@ func TestNewGitFromPlumbing(t *testing.T) {
 	dir := testlib.TempDirAbs(t)
 
 	// no path => use a gogit
-	if _, isGogit := NewGitFromPlumbing(nil, "").Plumbing().(*gogit); !isGogit {
+	if _, isGogit := NewGitFromPlumbing(nil, "", []string{".exe"}).Plumbing().(*gogit); !isGogit {
 		t.Errorf("NewGitFromPlumbing: Expected *gogit")
 	}
 
 	// path but no git => use a gogit
-	if _, isGogit := NewGitFromPlumbing(nil, dir).Plumbing().(*gogit); !isGogit {
+	if _, isGogit := NewGitFromPlumbing(nil, dir, []string{".exe"}).Plumbing().(*gogit); !isGogit {
 		t.Errorf("NewGitFromPlumbing: Expected *gogit")
 	}
 
@@ -36,7 +36,7 @@ func TestNewGitFromPlumbing(t *testing.T) {
 	}
 
 	// path with git => gitgit
-	if _, isGitgit := NewGitFromPlumbing(nil, dir).Plumbing().(*gitgit); !isGitgit {
+	if _, isGitgit := NewGitFromPlumbing(nil, dir, []string{".exe"}).Plumbing().(*gitgit); !isGitgit {
 		t.Errorf("NewGitFromPlumbing: Expected *gitgit")
 	}
 }

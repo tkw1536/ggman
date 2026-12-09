@@ -85,7 +85,7 @@ type Parameters struct {
 // This function is untested.
 func NewEnv(r Requirement, params Parameters) (*Env, error) {
 	env := &Env{
-		Git:     git.NewGitFromPlumbing(params.Plumbing, params.PATH),
+		Git:     git.NewGitFromPlumbing(params.Plumbing, params.PATH, params.PathExts()),
 		Vars:    params.Variables,
 		Filter:  NoFilter,
 		Workdir: params.Workdir,

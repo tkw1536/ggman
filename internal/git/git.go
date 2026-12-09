@@ -146,15 +146,16 @@ type Git interface {
 }
 
 // In particular, this function does not checks on the error values returned and passes them directly from the implementation to the caller.
-func NewGitFromPlumbing(plumbing Plumbing, path string) Git {
-	return &defaultGitWrapper{git: plumbing, path: path}
+func NewGitFromPlumbing(plumbing Plumbing, path string, exts []string) Git {
+	return &defaultGitWrapper{git: plumbing, path: path, exts: exts}
 }
 
 type defaultGitWrapper struct {
 	once sync.Once
 
 	git  Plumbing
-	path string // the path to lookup 'git' in, if needed.
+	path string   // the path to lookup 'git' in, if needed.
+	exts []string // executable extensions to search on Windows.
 }
 
 func (impl *defaultGitWrapper) Plumbing() Plumbing {
@@ -169,7 +170,7 @@ func (impl *defaultGitWrapper) ensureInit() {
 		}
 
 		// first try to use a gitgit
-		impl.git = &gitgit{gitPath: impl.path}
+		impl.git = &gitgit{searchPath: impl.path, exts: impl.exts}
 		if impl.git.Init() == nil {
 			return
 		}
