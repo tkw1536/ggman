@@ -1,7 +1,8 @@
 package cmd_test
 
-//spellchecker:words slices strings testing github cobra ggman internal mockenv
+//spellchecker:words exec slices strings testing github cobra ggman internal mockenv
 import (
+	"os/exec"
 	"slices"
 	"strings"
 	"testing"
@@ -11,6 +12,8 @@ import (
 	"go.tkw01536.de/ggman/internal/env"
 	"go.tkw01536.de/ggman/internal/mockenv"
 )
+
+//spellchecker:words GGROOT
 
 // This test invokes all commands with the --help flag.
 func Test_NewCommand(t *testing.T) {
@@ -53,4 +56,70 @@ func findCommands(cmd *cobra.Command, include func(cmd *cobra.Command) bool) (co
 	}
 	walkTree(cmd, nil)
 	return
+}
+
+func TestCommandAliases(t *testing.T) {
+	t.Parallel()
+
+	mock := mockenv.NewMockEnv(t)
+	mock.Clone(t.Context(), "https://gitforge.example/hello/world.git", "gitforge.example", "hello", "world")
+	mock.Clone(t.Context(), "https://githost.example/hello/world.git", "githost.example", "hello", "world")
+
+	tests := []struct {
+		name       string
+		args       []string
+		wantCode   uint8
+		wantStdout string
+		wantStderr string
+	}{
+		{
+			name:       "root alias prints GGROOT",
+			args:       []string{"root"},
+			wantCode:   0,
+			wantStdout: "${GGROOT}\n",
+			wantStderr: "",
+		},
+		{
+			name:       "comps alias prints URL components",
+			args:       []string{"comps", "https://gitforge.example/hello/world.git"},
+			wantCode:   0,
+			wantStdout: "gitforge.example\nhello\nworld\n",
+			wantStderr: "",
+		},
+		{
+			name:       "for alias filters repositories",
+			args:       []string{"for", "^gitforge.example", "ls"},
+			wantCode:   0,
+			wantStdout: "${GGROOT gitforge.example hello world}\n",
+			wantStderr: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			code, stdout, stderr := mock.Run(t, nil, cmd.NewCommand, "", "", tt.args...)
+			if code != tt.wantCode {
+				t.Errorf("Code = %d, wantCode = %d", code, tt.wantCode)
+			}
+			mock.AssertOutput(t, "Stdout", stdout, tt.wantStdout)
+			mock.AssertOutput(t, "Stderr", stderr, tt.wantStderr)
+		})
+	}
+
+	t.Run("git alias executes native git in repositories", func(t *testing.T) {
+		t.Parallel()
+
+		if _, err := exec.LookPath("git"); err != nil {
+			t.Skip("git not found in PATH")
+		}
+
+		code, stdout, stderr := mock.Run(t, nil, cmd.NewCommand, "", "", "git", "rev-parse", "--is-inside-work-tree")
+		if code != 0 {
+			t.Errorf("Code = %d, wantCode = 0 (stderr=%q)", code, stderr)
+		}
+		mock.AssertOutput(t, "Stdout", stdout, "true\ntrue\n")
+		mock.AssertOutput(t, "Stderr", stderr, "${GGROOT gitforge.example hello world}\n${GGROOT githost.example hello world}\n")
+	})
 }

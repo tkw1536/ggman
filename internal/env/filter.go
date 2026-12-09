@@ -186,8 +186,6 @@ func (or DisjunctionFilter) Candidates() []string {
 	return collection.Deduplicate(candidates)
 }
 
-// TODO: Do we need tests for this?
-
 // predicateFilter implements [Filter].
 // It applies Predicate to each matching repository, and only
 // includes them as dictated by [IncludeTrue] and [IncludeFalse].
