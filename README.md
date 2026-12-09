@@ -529,7 +529,9 @@ Command `Long` descriptions follow these conventions:
 
 ## Changelog
 
-### 1.30.0 (Upcoming)
+### 1.31.0 (Upcoming)
+
+### 1.30.0 (Released [Dec 9 2026](https://github.com/tkw1536/ggman/releases/tag/v1.30.0))
 
 - add `--parallel` / `-p` to `ggman fetch` and `ggman pull`
 - print an end-of-run success/failure summary for `fetch` and `pull`
