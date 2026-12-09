@@ -53,7 +53,7 @@ install:
 	CGO_ENABLED=0 $(GOINSTALL) $(BUILDFLAGS) $(GGMAN_CMD_SRC)
 
 test: testdeps
-	$(GOTEST) -race -count=1 ./...
+	$(GOTEST) -cover -race -count=1 ./...
 testdeps:
 	$(GOMOD) download
 
