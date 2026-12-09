@@ -1,14 +1,18 @@
 package cmd
 
-//spellchecker:words bytes exec runtime strings testing ggman internal
+//spellchecker:words bytes exec runtime slices strings testing github cobra ggman internal mockenv
 import (
 	"bytes"
 	"os/exec"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/spf13/cobra"
 	"go.tkw01536.de/ggman/internal/env"
+	"go.tkw01536.de/ggman/internal/git"
+	"go.tkw01536.de/ggman/internal/mockenv"
 )
 
 //spellchecker:words ggcd nosec COMPREPLY CWORD compdef gitforge githost
@@ -214,6 +218,106 @@ func TestCompletionScriptSyntax(t *testing.T) {
 			cmd.Stderr = &stderr
 			if err := cmd.Run(); err != nil {
 				t.Errorf("%s -n failed: %v (stderr=%q)", shell, err, stderr.String())
+			}
+		})
+	}
+}
+
+func TestCommandCompletion(t *testing.T) {
+	t.Parallel()
+
+	mock := mockenv.NewMockEnv(t)
+
+	for _, shell := range []string{"bash", "zsh", "fish", "powershell"} {
+		t.Run("valid shell "+shell, func(t *testing.T) {
+			t.Parallel()
+
+			code, stdout, stderr := mock.Run(t, nil, NewCommand, "", "", "completion", shell)
+			if code != 0 {
+				t.Errorf("Code = %d, wantCode = 0 (stderr=%q)", code, stderr)
+			}
+			if stdout == "" {
+				t.Errorf("Stdout is empty for shell %q", shell)
+			}
+			if stderr != "" {
+				t.Errorf("Stderr = %q, want empty", stderr)
+			}
+		})
+	}
+
+	for _, tt := range []struct {
+		name string
+		args []string
+	}{
+		{"missing shell argument", []string{"completion"}},
+		{"invalid shell argument", []string{"completion", "invalid"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			code, stdout, _ := mock.Run(t, nil, NewCommand, "", "", tt.args...)
+			if code != 4 {
+				t.Errorf("Code = %d, wantCode = 4", code)
+			}
+			if stdout != "" {
+				t.Errorf("Stdout = %q, want empty", stdout)
+			}
+		})
+	}
+}
+
+func TestCompleteForEnv(t *testing.T) {
+	t.Parallel()
+
+	mock := mockenv.NewMockEnv(t)
+	mock.Clone(t.Context(), "user@server.com/repo", "server.com", "user", "repo")
+
+	environment := &env.Env{
+		Git:    git.NewGitFromPlumbing(nil, ""),
+		Root:   mock.Resolve(),
+		Filter: env.NoFilter,
+	}
+
+	tests := []struct {
+		name          string
+		toComplete    string
+		want          []cobra.Completion
+		wantDirective cobra.ShellCompDirective
+	}{
+		{
+			name:          "local path delegates to default directive",
+			toComplete:    "./local",
+			want:          nil,
+			wantDirective: cobra.ShellCompDirectiveDefault,
+		},
+		{
+			name:       "unique suffix includes description",
+			toComplete: "rep",
+			want: []cobra.Completion{
+				cobra.CompletionWithDesc("repo", "server.com/user/repo"),
+			},
+			wantDirective: cobra.ShellCompDirectiveNoFileComp,
+		},
+		{
+			name:       "full path omits redundant description",
+			toComplete: "server",
+			want: []cobra.Completion{
+				"server.com/user/repo",
+			},
+			wantDirective: cobra.ShellCompDirectiveNoFileComp,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, directive := completeForEnv(t.Context(), environment, tt.toComplete)
+			if directive != tt.wantDirective {
+				t.Errorf("directive = %v, want %v", directive, tt.wantDirective)
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("got = %v, want %v", got, tt.want)
 			}
 		})
 	}

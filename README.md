@@ -550,6 +550,7 @@ Command `Long` descriptions follow these conventions:
 	- avoid duplicate `spellcheck` run in CI
 	- build and upload `linux/arm64` (`ggman_linux_arm64`) release binary
 	- drop unused Intel macOS (`ggman_mac_intel`) build target
+- add a bunch new tests
 - minor bug fixes
 
 ### 1.29.0 (Released [Oct 12 2026](https://github.com/tkw1536/ggman/releases/tag/v1.29.0))
