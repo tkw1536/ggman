@@ -552,6 +552,7 @@ Command `Long` descriptions follow these conventions:
 	- drop unused Intel macOS (`ggman_mac_intel`) build target
 - respect `PATHEXT` when locating native `git` on Windows (defaulting to `.COM;.EXE;.BAT;.CMD`)
 - add a bunch new tests
+- update dependencies
 - minor bug fixes
 
 ### 1.29.0 (Released [Oct 12 2026](https://github.com/tkw1536/ggman/releases/tag/v1.29.0))
