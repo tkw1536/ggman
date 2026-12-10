@@ -30,8 +30,8 @@ func NewCommand(ctx context.Context, parameters env.Parameters) *cobra.Command {
 		Use:     "ggman",
 		Version: ggman.BuildVersion,
 		Aliases: []string{os.Args[0]},
-		Short:   "A golang tool that can manage all your git repositories.",
-		Long: `ggman is a tool to manage all your git repositories.
+		Short:   "A Go CLI tool to manage all your Git repositories.",
+		Long: `ggman is a Go CLI tool to manage all your Git repositories.
 
 #### What is ggman?
 
