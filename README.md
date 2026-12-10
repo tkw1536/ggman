@@ -1,10 +1,20 @@
 # ggman
 
-<!-- spellchecker:words agy cspec fnmatch ggagy ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk localgodoc PATHEXT pflag pkglib POSIX reclone shellrc struct subpackage testutil unsynced worktree wrld hostnames -->
+> A golang tool that can manage all your git repositories.
 
 ![CI Status](https://github.com/tkw1536/ggman/workflows/CI/badge.svg)
 
-A golang tool that can manage all your git repositories. 
+<p align="center">
+  <img src="assets/logo.svg" alt="ggman logo: a Go Gopher holding a dark terminal screen displaying ggman next to an isometric stack of Git repositories" width="480"><br>
+  <sup>
+  	Logo adapted from <a href="https://github.com/MariaLetta/free-gophers-pack">Free Gophers Pack</a> by Maria Letta (<a href="https://github.com/MariaLetta/free-gophers-pack/blob/master/LICENSE">CC0</a>) and
+	the <a href="https://git-scm.com/downloads/logos">Git Logo</a> by Jason Long (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>)
+	using Gemini 4 Neon.
+	<code>ggman</code> is an independent project and is not affiliated with, endorsed by, or an official project of either Go or Git.
+	</sup>
+</p>
+
+<!-- spellchecker:words agy cspec fnmatch ggagy ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk Letta localgodoc PATHEXT pflag pkglib POSIX reclone shellrc struct subpackage testutil Unported unsynced worktree wrld hostnames -->
 
 ## What Is ggman?
 
@@ -531,6 +541,8 @@ Command `Long` descriptions follow these conventions:
 
 ### 1.31.0 (Upcoming)
 
+- add a logo to the README
+
 ### 1.30.0 (Released [Dec 9 2026](https://github.com/tkw1536/ggman/releases/tag/v1.30.0))
 
 - add `--parallel` / `-p` to `ggman fetch` and `ggman pull`
@@ -891,5 +903,5 @@ Command `Long` descriptions follow these conventions:
 
 ## LICENSE
 
-`ggman` is licensed under the terms of the MIT LICENSE, see [LICENSE](LICENSE). 
+`ggman` (with the exception of the project logo under `assets/logo.svg`) is licensed under the terms of the MIT LICENSE, see [LICENSE](LICENSE). 
 To view accompanying license information use `ggman license`. 
