@@ -12,8 +12,8 @@ import (
 	"runtime"
 	"slices"
 
-	git "github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/plumbing"
+	git "github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing"
 	"go.tkw01536.de/pkglib/exit"
 	"go.tkw01536.de/pkglib/fsx"
 	"go.tkw01536.de/pkglib/stream"
@@ -340,7 +340,13 @@ func (gogit) IsRepository(ctx context.Context, localPath string) (repoObject any
 			isRepo = false
 		}
 	}()
-	repoObject, err := git.PlainOpen(localPath)
+	// go-git v6 opens paths with a bound os.Root filesystem, which refuses to follow
+	// symlinks escaping the root; resolve symlinks first so linked repos still open.
+	resolvedPath, err := filepath.EvalSymlinks(localPath)
+	if err != nil {
+		return nil, false
+	}
+	repoObject, err = git.PlainOpen(resolvedPath)
 	return repoObject, err == nil
 }
 
@@ -587,7 +593,7 @@ func (gogit) Clone(ctx context.Context, stream stream.IOStream, remoteURI, clone
 	}
 
 	// run a plain git clone but intercept all errors
-	_, err := git.PlainClone(clonePath, false, opts)
+	_, err := git.PlainCloneContext(ctx, clonePath, opts)
 	if err != nil {
 		err = fmt.Errorf("%w: %w", exit.NewErrorWithCode(fmt.Sprintf("failed to clone repository %q", remoteURI), 1), err)
 	}
@@ -608,7 +614,7 @@ func (gogit) Fetch(ctx context.Context, stream stream.IOStream, clonePath string
 	// fetch all of the remotes for this repository
 	for _, remote := range remotes {
 		// fetch and write out an 'already up-to-date'
-		err = remote.Fetch(&git.FetchOptions{Progress: stream.Stderr})
+		err = remote.FetchContext(ctx, &git.FetchOptions{Progress: stream.Stderr})
 		err = ignoreErrUpToDate(stream, err)
 
 		// fail on other errors
@@ -633,7 +639,7 @@ func (gogit) Pull(ctx context.Context, stream stream.IOStream, clonePath string,
 	}
 
 	// do a git pull, and ignore error already up-to-date
-	err = w.Pull(&git.PullOptions{Progress: stream.Stderr})
+	err = w.PullContext(ctx, &git.PullOptions{Progress: stream.Stderr})
 	err = ignoreErrUpToDate(stream, err)
 	if err != nil {
 		err = fmt.Errorf("%q: unable to pull: %w", clonePath, err)

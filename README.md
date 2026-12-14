@@ -542,6 +542,7 @@ Command `Long` descriptions follow these conventions:
 ### 1.31.0 (Upcoming)
 
 - add improved branding & a logo image
+- upgrade to `go-git` v6
 
 ### 1.30.0 (Released [Dec 9 2026](https://github.com/tkw1536/ggman/releases/tag/v1.30.0))
 

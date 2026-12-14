@@ -17,7 +17,7 @@ import (
 	"testing"
 
 	"al.essio.dev/pkg/shellescape"
-	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v6"
 	"github.com/spf13/cobra"
 	"go.tkw01536.de/ggman/internal/dirs"
 	"go.tkw01536.de/ggman/internal/env"

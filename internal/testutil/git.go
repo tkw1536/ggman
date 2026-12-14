@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/config"
-	"github.com/go-git/go-git/v5/plumbing"
-	"github.com/go-git/go-git/v5/plumbing/object"
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/config"
+	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/object"
 	"go.tkw01536.de/pkglib/testlib"
 )
 
@@ -99,7 +99,7 @@ func CommitTestFiles(repo *git.Repository) (*git.Worktree, plumbing.Hash) {
 	if err != nil {
 		panic(err)
 	}
-	root := worktree.Filesystem.Root()
+	root := worktree.Filesystem().Root()
 
 	// write the file to disk and add it to the staging area
 	fileName := fmt.Sprintf("%s%d", FileNamePrefix, dummyFileCounter.Add(1))
@@ -107,6 +107,16 @@ func CommitTestFiles(repo *git.Repository) (*git.Worktree, plumbing.Hash) {
 		panic(err)
 	}
 	if _, err := worktree.Add(fileName); err != nil {
+		panic(err)
+	}
+
+	// disable commit signing on the test repo so global commit.gpgSign doesn't break tests
+	cfg, err := repo.Config()
+	if err != nil {
+		panic(err)
+	}
+	cfg.Commit.GpgSign = config.NewOptBool(false)
+	if err := repo.SetConfig(cfg); err != nil {
 		panic(err)
 	}
 

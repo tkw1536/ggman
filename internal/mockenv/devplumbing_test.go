@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/config"
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/config"
 	gggit "go.tkw01536.de/ggman/internal/git"
 	"go.tkw01536.de/ggman/internal/mockenv"
 	"go.tkw01536.de/ggman/internal/testutil"
@@ -115,14 +115,14 @@ func Test_DevPlumbing_GetRemotes(t *testing.T) {
 	// clone the remote repository into 'cloneA'.
 	// This will create an origin remote pointing to the remote.
 	cloneA := testlib.TempDirAbs(t)
-	if _, err := git.PlainClone(cloneA, false, &git.CloneOptions{URL: remote}); err != nil {
+	if _, err := git.PlainCloneContext(t.Context(), cloneA, &git.CloneOptions{URL: remote}); err != nil {
 		panic(err)
 	}
 
 	// clone the 'cloneA' repository into 'cloneB'.
 	// This will create an origin remote pointing to 'cloneA'
 	cloneB := testlib.TempDirAbs(t)
-	repo, err := git.PlainClone(cloneB, false, &git.CloneOptions{URL: cloneA})
+	repo, err := git.PlainCloneContext(t.Context(), cloneB, &git.CloneOptions{URL: cloneA})
 	if err != nil {
 		panic(err)
 	}
@@ -212,7 +212,7 @@ func Test_DevPlumbing_SetRemoteURLs(t *testing.T) {
 
 	// clone the remote repository into 'clone'
 	clone := testlib.TempDirAbs(t)
-	repo, err := git.PlainClone(clone, false, &git.CloneOptions{URL: remote})
+	repo, err := git.PlainCloneContext(t.Context(), clone, &git.CloneOptions{URL: remote})
 	if err != nil {
 		panic(err)
 	}
@@ -298,14 +298,14 @@ func Test_DevPlumbing_GetCanonicalRemote(t *testing.T) {
 	// clone the remote repository into 'cloneA'.
 	// This will create an origin remote pointing to the remote.
 	cloneA := testlib.TempDirAbs(t)
-	if _, err := git.PlainClone(cloneA, false, &git.CloneOptions{URL: remote}); err != nil {
+	if _, err := git.PlainCloneContext(t.Context(), cloneA, &git.CloneOptions{URL: remote}); err != nil {
 		panic(err)
 	}
 
 	// clone the 'cloneA' repository into 'cloneB'.
 	// This will create an origin remote pointing to 'cloneA'
 	cloneB := testlib.TempDirAbs(t)
-	repo, err := git.PlainClone(cloneB, false, &git.CloneOptions{URL: cloneA})
+	repo, err := git.PlainCloneContext(t.Context(), cloneB, &git.CloneOptions{URL: cloneA})
 	if err != nil {
 		panic(err)
 	}

@@ -10,9 +10,9 @@ import (
 	"slices"
 	"testing"
 
-	git "github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/config"
-	"github.com/go-git/go-git/v5/plumbing"
+	git "github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/config"
+	"github.com/go-git/go-git/v6/plumbing"
 	"go.tkw01536.de/ggman/internal/testutil"
 	"go.tkw01536.de/pkglib/stream"
 	"go.tkw01536.de/pkglib/testlib"
@@ -196,14 +196,14 @@ func Test_gogit_GetRemotes(t *testing.T) {
 	// clone the remote repository into 'cloneA'.
 	// This will create an origin remote pointing to the remote.
 	cloneA := testlib.TempDirAbs(t)
-	if _, err := git.PlainClone(cloneA, false, &git.CloneOptions{URL: remote}); err != nil {
+	if _, err := git.PlainCloneContext(t.Context(), cloneA, &git.CloneOptions{URL: remote}); err != nil {
 		panic(err)
 	}
 
 	// clone the 'cloneA' repository into 'cloneB'.
 	// This will create an origin remote pointing to 'cloneA'
 	cloneB := testlib.TempDirAbs(t)
-	repo, err := git.PlainClone(cloneB, false, &git.CloneOptions{URL: cloneA})
+	repo, err := git.PlainCloneContext(t.Context(), cloneB, &git.CloneOptions{URL: cloneA})
 	if err != nil {
 		panic(err)
 	}
@@ -278,14 +278,14 @@ func Test_gogit_GetCanonicalRemote(t *testing.T) {
 	// clone the remote repository into 'cloneA'.
 	// This will create an origin remote pointing to the remote.
 	cloneA := testlib.TempDirAbs(t)
-	if _, err := git.PlainClone(cloneA, false, &git.CloneOptions{URL: remote}); err != nil {
+	if _, err := git.PlainCloneContext(t.Context(), cloneA, &git.CloneOptions{URL: remote}); err != nil {
 		panic(err)
 	}
 
 	// clone the 'cloneA' repository into 'cloneB'.
 	// This will create an origin remote pointing to 'cloneA'
 	cloneB := testlib.TempDirAbs(t)
-	repo, err := git.PlainClone(cloneB, false, &git.CloneOptions{URL: cloneA})
+	repo, err := git.PlainCloneContext(t.Context(), cloneB, &git.CloneOptions{URL: cloneA})
 	if err != nil {
 		panic(err)
 	}
@@ -359,7 +359,7 @@ func Test_gogit_DeleteRemote(t *testing.T) {
 	// clone the remote repository into 'clone'.
 	// This will create an origin remote pointing to the remote.
 	clone := testlib.TempDirAbs(t)
-	repo, err := git.PlainClone(clone, false, &git.CloneOptions{URL: remote})
+	repo, err := git.PlainCloneContext(t.Context(), clone, &git.CloneOptions{URL: remote})
 	if err != nil {
 		panic(err)
 	}
@@ -411,7 +411,7 @@ func Test_gogit_GetUsedRemotes(t *testing.T) {
 		// clone the remote repository into 'clone'.
 		// This will create an origin remote pointing to the remote.
 		clone := testlib.TempDirAbs(t)
-		repo, err := git.PlainClone(clone, false, &git.CloneOptions{URL: remote})
+		repo, err := git.PlainCloneContext(t.Context(), clone, &git.CloneOptions{URL: remote})
 		if err != nil {
 			panic(err)
 		}
@@ -452,7 +452,7 @@ func Test_gogit_GetUsedRemotes(t *testing.T) {
 		// clone the remote repository into 'clone'.
 		// This will create an origin remote pointing to the remote.
 		clone := testlib.TempDirAbs(t)
-		repo, err := git.PlainClone(clone, false, &git.CloneOptions{URL: remote})
+		repo, err := git.PlainCloneContext(t.Context(), clone, &git.CloneOptions{URL: remote})
 		if err != nil {
 			panic(err)
 		}
@@ -502,7 +502,7 @@ func Test_gogit_SetRemoteURLs(t *testing.T) {
 
 	// clone the remote repository into 'clone'
 	clone := testlib.TempDirAbs(t)
-	repo, err := git.PlainClone(clone, false, &git.CloneOptions{URL: remote})
+	repo, err := git.PlainCloneContext(t.Context(), clone, &git.CloneOptions{URL: remote})
 	if err != nil {
 		panic(err)
 	}
@@ -661,14 +661,14 @@ func Test_gogit_Fetch(t *testing.T) {
 
 	// clone upstream@commitA to the remote
 	remote := testlib.TempDirAbs(t)
-	remoteRepo, err := git.PlainClone(remote, false, &git.CloneOptions{URL: upstream})
+	remoteRepo, err := git.PlainCloneContext(t.Context(), remote, &git.CloneOptions{URL: upstream})
 	if err != nil {
 		panic(err)
 	}
 
 	// clone remote to the local clone
 	clone := testlib.TempDirAbs(t)
-	cloneRepo, err := git.PlainClone(clone, false, &git.CloneOptions{URL: remote})
+	cloneRepo, err := git.PlainCloneContext(t.Context(), clone, &git.CloneOptions{URL: remote})
 	if err != nil {
 		panic(err)
 	}
@@ -748,7 +748,7 @@ func Test_gogit_Pull(t *testing.T) {
 
 	// clone remote to the local clone
 	clone := testlib.TempDirAbs(t)
-	cloneRepo, err := git.PlainClone(clone, false, &git.CloneOptions{URL: origin})
+	cloneRepo, err := git.PlainCloneContext(t.Context(), clone, &git.CloneOptions{URL: origin})
 	if err != nil {
 		panic(err)
 	}
@@ -955,7 +955,7 @@ func Test_gogit_IsSync(t *testing.T) {
 
 	// a downstream clone that is one commit behind!
 	downstreamBehind := testlib.TempDirAbs(t)
-	behindRepo, err := git.PlainClone(downstreamBehind, false, &git.CloneOptions{
+	behindRepo, err := git.PlainCloneContext(t.Context(), downstreamBehind, &git.CloneOptions{
 		URL: upstream,
 	})
 	if err != nil {
@@ -974,13 +974,13 @@ func Test_gogit_IsSync(t *testing.T) {
 
 	// a downstream repository that is in sync
 	downstreamOK := testlib.TempDirAbs(t)
-	if _, err := git.PlainClone(downstreamOK, false, &git.CloneOptions{URL: upstream}); err != nil {
+	if _, err := git.PlainCloneContext(t.Context(), downstreamOK, &git.CloneOptions{URL: upstream}); err != nil {
 		panic(err)
 	}
 
 	// a downstream clone that is behind
 	downstreamAhead := testlib.TempDirAbs(t)
-	aheadRepo, err := git.PlainClone(downstreamAhead, false, &git.CloneOptions{URL: upstream})
+	aheadRepo, err := git.PlainCloneContext(t.Context(), downstreamAhead, &git.CloneOptions{URL: upstream})
 	if err != nil {
 		panic(err)
 	}
