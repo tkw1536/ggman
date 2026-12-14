@@ -1,6 +1,6 @@
 package git
 
-//spellchecker:words errors path filepath reflect slices testing github config plumbing ggman internal testutil pkglib stream testlib
+//spellchecker:words errors path filepath reflect slices testing github config plumbing format formatcfg ggman internal testutil pkglib stream testlib
 import (
 	"errors"
 	"os"
@@ -13,12 +13,13 @@ import (
 	git "github.com/go-git/go-git/v6"
 	"github.com/go-git/go-git/v6/config"
 	"github.com/go-git/go-git/v6/plumbing"
+	formatcfg "github.com/go-git/go-git/v6/plumbing/format/config"
 	"go.tkw01536.de/ggman/internal/testutil"
 	"go.tkw01536.de/pkglib/stream"
 	"go.tkw01536.de/pkglib/testlib"
 )
 
-//spellchecker:words gogit commita commitb worktree tparallel paralleltest Storer
+//spellchecker:words gogit commita commitb worktree tparallel paralleltest Storer formatcfg
 
 func Test_gogit_IsRepository(t *testing.T) {
 	t.Parallel()
@@ -1018,5 +1019,106 @@ func Test_gogit_IsSync(t *testing.T) {
 				t.Errorf("gogit.IsSync() = %v, want %v", gotSync, tt.wantSync)
 			}
 		})
+	}
+}
+
+func Test_gogit_SHA256(t *testing.T) {
+	t.Parallel()
+
+	var gg gogit
+
+	// initialize an upstream SHA-256 repository and create an initial commit
+	upstream := testlib.TempDirAbs(t)
+	upstreamRepo, err := git.PlainInit(upstream, false, git.WithObjectFormat(formatcfg.SHA256))
+	if err != nil {
+		t.Fatalf("git.PlainInit(SHA256) error = %v", err)
+	}
+	_, commitA := testutil.CommitTestFiles(upstreamRepo)
+	if len(commitA.String()) != formatcfg.SHA256.HexSize() {
+		t.Fatalf("commitA hash length = %d, want %d", len(commitA.String()), formatcfg.SHA256.HexSize())
+	}
+
+	// clone the SHA-256 repository using gogit.Clone
+	clone := testlib.TempDirAbs(t)
+	if err := gg.Clone(t.Context(), stream.FromNil(), upstream, clone); err != nil {
+		t.Fatalf("gogit.Clone() error = %v", err)
+	}
+
+	repoObj, isRepo := gg.IsRepository(t.Context(), clone)
+	if !isRepo {
+		t.Fatalf("gogit.IsRepository(%q) = false, want true", clone)
+	}
+
+	// check remotes, branches, head ref, dirty, and sync status
+	remotes, err := gg.GetRemotes(t.Context(), clone, repoObj)
+	if err != nil {
+		t.Fatalf("gogit.GetRemotes() error = %v", err)
+	}
+	if !reflect.DeepEqual(remotes, map[string][]string{"origin": {upstream}}) {
+		t.Errorf("gogit.GetRemotes() = %v, want map[origin:[%s]]", remotes, upstream)
+	}
+
+	headRef, err := gg.GetHeadRef(t.Context(), clone, repoObj)
+	if err != nil {
+		t.Fatalf("gogit.GetHeadRef() error = %v", err)
+	}
+	if headRef == "" {
+		t.Errorf("gogit.GetHeadRef() = empty, want branch name")
+	}
+
+	branches, err := gg.GetBranches(t.Context(), clone, repoObj)
+	if err != nil {
+		t.Fatalf("gogit.GetBranches() error = %v", err)
+	}
+	if !slices.Contains(branches, headRef) {
+		t.Errorf("gogit.GetBranches() = %v, want to contain %q", branches, headRef)
+	}
+
+	dirty, err := gg.IsDirty(t.Context(), clone, repoObj)
+	if err != nil || dirty {
+		t.Errorf("gogit.IsDirty() = (%v, %v), want (false, nil)", dirty, err)
+	}
+
+	synced, err := gg.IsSync(t.Context(), clone, repoObj)
+	if err != nil || !synced {
+		t.Errorf("gogit.IsSync() = (%v, %v), want (true, nil)", synced, err)
+	}
+
+	// commit upstream, fetch (now behind), then pull (back in sync)
+	_, commitB := testutil.CommitTestFiles(upstreamRepo)
+	if err := gg.Fetch(t.Context(), stream.FromNil(), clone, repoObj); err != nil {
+		t.Fatalf("gogit.Fetch() error = %v", err)
+	}
+
+	synced, err = gg.IsSync(t.Context(), clone, repoObj)
+	if err != nil || synced {
+		t.Errorf("gogit.IsSync() after upstream commit + fetch = (%v, %v), want (false, nil)", synced, err)
+	}
+
+	if err := gg.Pull(t.Context(), stream.FromNil(), clone, repoObj); err != nil {
+		t.Fatalf("gogit.Pull() error = %v", err)
+	}
+
+	synced, err = gg.IsSync(t.Context(), clone, repoObj)
+	if err != nil || !synced {
+		t.Errorf("gogit.IsSync() after pull = (%v, %v), want (true, nil)", synced, err)
+	}
+
+	// check detached HEAD returns full 64-char SHA-256 hash
+	cloneRepo := repoObj.(*git.Repository)
+	wt, err := cloneRepo.Worktree()
+	if err != nil {
+		t.Fatalf("cloneRepo.Worktree() error = %v", err)
+	}
+	if err := wt.Checkout(&git.CheckoutOptions{Hash: commitB}); err != nil {
+		t.Fatalf("wt.Checkout(detached) error = %v", err)
+	}
+
+	detachedRef, err := gg.GetHeadRef(t.Context(), clone, repoObj)
+	if err != nil {
+		t.Fatalf("gogit.GetHeadRef(detached) error = %v", err)
+	}
+	if detachedRef != commitB.String() {
+		t.Errorf("gogit.GetHeadRef(detached) = %q, want %q", detachedRef, commitB.String())
 	}
 }
