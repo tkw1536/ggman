@@ -57,7 +57,7 @@ func Test_gogit_IsRepository(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			_, gotIsRepo := gg.IsRepository(t.Context(), tt.args.localPath)
+			gotIsRepo := gg.IsRepository(t.Context(), tt.args.localPath)
 			if gotIsRepo != tt.wantIsRepo {
 				t.Errorf("gogit.IsRepository() gotIsRepo = %v, want %v", gotIsRepo, tt.wantIsRepo)
 			}
@@ -102,7 +102,7 @@ func Test_gogit_IsRepositoryUnsafe(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			gotIsRepo := gg.IsRepositoryUnsafe(t.Context(), tt.args.localPath)
+			gotIsRepo := gg.isRepositoryUnsafe(tt.args.localPath)
 			if gotIsRepo != tt.wantIsRepo {
 				t.Errorf("gogit.IsRepositoryUnsafe() gotIsRepo = %v, want %v", gotIsRepo, tt.wantIsRepo)
 			}
@@ -161,12 +161,7 @@ func Test_gogit_GetHeadRef(t *testing.T) {
 			t.Parallel()
 
 			// get the repo object
-			ggRepoObject, isRepo := gg.IsRepository(t.Context(), tt.args.clonePath)
-			if !isRepo {
-				panic("IsRepository() failed")
-			}
-
-			got, err := gg.GetHeadRef(t.Context(), tt.args.clonePath, ggRepoObject)
+			got, err := gg.GetHeadRef(t.Context(), tt.args.clonePath)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("gogit.GetHeadRef() error = %v, wantErr %v", err, tt.wantErr)
 				return
@@ -220,15 +215,15 @@ func Test_gogit_GetRemotes(t *testing.T) {
 	t.Run("GetRemotes() on a repository with a single remote", func(t *testing.T) {
 		t.Parallel()
 
-		ggRepoObject, isRepo := gg.IsRepository(t.Context(), cloneA)
-		if !isRepo {
-			panic("IsRepository() failed")
+		ggRepoObject, err := gg.openRepo(cloneA)
+		if err != nil {
+			panic("openRepo() failed")
 		}
 
 		wantRemotes := map[string][]string{
 			"origin": {remote},
 		}
-		remotes, err := gg.GetRemotes(t.Context(), cloneA, ggRepoObject)
+		remotes, err := gg.getRemotes(cloneA, ggRepoObject)
 		if err != nil {
 			t.Error("GetRemotes() got err != nil, want err == nil")
 		}
@@ -241,16 +236,16 @@ func Test_gogit_GetRemotes(t *testing.T) {
 	t.Run("GetRemotes() on a repository with more than one remote", func(t *testing.T) {
 		t.Parallel()
 
-		ggRepoObject, isRepo := gg.IsRepository(t.Context(), cloneB)
-		if !isRepo {
-			panic("IsRepository() failed")
+		ggRepoObject, err := gg.openRepo(cloneB)
+		if err != nil {
+			panic("openRepo() failed")
 		}
 
 		wantRemotes := map[string][]string{
 			"upstream": {remote},
 			"origin":   {cloneA},
 		}
-		remotes, err := gg.GetRemotes(t.Context(), cloneB, ggRepoObject)
+		remotes, err := gg.getRemotes(cloneB, ggRepoObject)
 		if err != nil {
 			t.Error("GetRemotes() got err != nil, want err == nil")
 		}
@@ -302,15 +297,15 @@ func Test_gogit_GetCanonicalRemote(t *testing.T) {
 	t.Run("GetCanonicalRemote() on a repository with a single remote", func(t *testing.T) {
 		t.Parallel()
 
-		ggRepoObject, isRepo := gg.IsRepository(t.Context(), cloneA)
-		if !isRepo {
-			panic("IsRepository() failed")
+		ggRepoObject, err := gg.openRepo(cloneA)
+		if err != nil {
+			panic("openRepo() failed")
 		}
 
 		wantName := "origin"
 		wantURLs := []string{remote}
 
-		name, urls, err := gg.GetCanonicalRemote(t.Context(), cloneA, ggRepoObject)
+		name, urls, err := gg.getCanonicalRemote(cloneA, ggRepoObject)
 		if err != nil {
 			t.Error("GetCanonicalRemote() got err != nil, want err == nil")
 		}
@@ -326,15 +321,15 @@ func Test_gogit_GetCanonicalRemote(t *testing.T) {
 	t.Run("GetCanonicalRemote() on a repository with more than a single remote", func(t *testing.T) {
 		t.Parallel()
 
-		ggRepoObject, isRepo := gg.IsRepository(t.Context(), cloneB)
-		if !isRepo {
-			panic("IsRepository() failed")
+		ggRepoObject, err := gg.openRepo(cloneB)
+		if err != nil {
+			panic("openRepo() failed")
 		}
 
 		wantName := "origin"
 		wantURLs := []string{cloneA}
 
-		name, urls, err := gg.GetCanonicalRemote(t.Context(), cloneB, ggRepoObject)
+		name, urls, err := gg.getCanonicalRemote(cloneB, ggRepoObject)
 		if err != nil {
 			t.Error("GetCanonicalRemote() got err != nil, want err == nil")
 		}
@@ -374,18 +369,18 @@ func Test_gogit_DeleteRemote(t *testing.T) {
 	}
 
 	// get a repo object
-	ggRepoObject, isRepo := gg.IsRepository(t.Context(), clone)
-	if !isRepo {
-		panic("IsRepository() failed")
+	ggRepoObject, err := gg.openRepo(clone)
+	if err != nil {
+		panic("openRepo() failed")
 	}
 
 	// delete the remote
-	if err := gg.DeleteRemote(t.Context(), clone, ggRepoObject, "upstream"); err != nil {
+	if err := gg.deleteRemote(clone, ggRepoObject, "upstream"); err != nil {
 		t.Error("DeleteRemote() got err != nil, want err = nil")
 	}
 
 	// check that it's gone
-	remoteAfter, err := gg.GetRemotes(t.Context(), clone, ggRepoObject)
+	remoteAfter, err := gg.getRemotes(clone, ggRepoObject)
 	if err != nil {
 		t.Error("GetRemotes() got err != nil, want err = nil")
 	}
@@ -426,13 +421,13 @@ func Test_gogit_GetUsedRemotes(t *testing.T) {
 		}
 
 		// get a repo object
-		ggRepoObject, isRepo := gg.IsRepository(t.Context(), clone)
-		if !isRepo {
-			panic("IsRepository() failed")
+		ggRepoObject, err := gg.openRepo(clone)
+		if err != nil {
+			panic("openRepo() failed")
 		}
 
 		// get the used remotes
-		usedRemotes, err := gg.GetUsedRemotes(t.Context(), clone, ggRepoObject)
+		usedRemotes, err := gg.getUsedRemotes(clone, ggRepoObject)
 		if err != nil {
 			t.Error("GetUsedRemotes() got err != nil, want err = nil")
 		}
@@ -469,13 +464,13 @@ func Test_gogit_GetUsedRemotes(t *testing.T) {
 		testutil.CreateTrackingBranch(repo, "upstream", "feature", "feature")
 
 		// get a repo object
-		ggRepoObject, isRepo := gg.IsRepository(t.Context(), clone)
-		if !isRepo {
-			panic("IsRepository() failed")
+		ggRepoObject, err := gg.openRepo(clone)
+		if err != nil {
+			panic("openRepo() failed")
 		}
 
 		// get the used remotes
-		usedRemotes, err := gg.GetUsedRemotes(t.Context(), clone, ggRepoObject)
+		usedRemotes, err := gg.getUsedRemotes(clone, ggRepoObject)
 		if err != nil {
 			t.Error("GetUsedRemotes() got err != nil, want err = nil")
 		}
@@ -509,15 +504,15 @@ func Test_gogit_SetRemoteURLs(t *testing.T) {
 	}
 
 	// get a repo object
-	ggRepoObject, isRepo := gg.IsRepository(t.Context(), clone)
-	if !isRepo {
-		panic("IsRepository() failed")
+	ggRepoObject, err := gg.openRepo(clone)
+	if err != nil {
+		panic("openRepo() failed")
 	}
 
 	t.Run("setting existing remote with correct length", func(t *testing.T) {
 		urls := []string{"https://example.com"}
 
-		err := gg.SetRemoteURLs(t.Context(), clone, ggRepoObject, "origin", urls)
+		err := gg.setRemoteURLs(clone, ggRepoObject, "origin", urls)
 		if err != nil {
 			t.Error("SetRemoteURLs() got err != nil, want err = nil")
 		}
@@ -536,7 +531,7 @@ func Test_gogit_SetRemoteURLs(t *testing.T) {
 	t.Run("setting existing remote with incorrect length", func(t *testing.T) {
 		urls := []string{"https://example.com", "https://example2.com"}
 
-		err := gg.SetRemoteURLs(t.Context(), clone, ggRepoObject, "origin", urls)
+		err := gg.setRemoteURLs(clone, ggRepoObject, "origin", urls)
 		if err == nil {
 			t.Error("SetRemoteURLs() got err = nil, want err != nil")
 		}
@@ -555,7 +550,7 @@ func Test_gogit_SetRemoteURLs(t *testing.T) {
 	t.Run("setting non-existent remote", func(t *testing.T) {
 		urls := []string{"https://example.com", "https://example2.com"}
 
-		err := gg.SetRemoteURLs(t.Context(), clone, ggRepoObject, "upstream", urls)
+		err := gg.setRemoteURLs(clone, ggRepoObject, "upstream", urls)
 		if err == nil {
 			t.Error("SetRemoteURLs() got err = nil, want err != nil")
 		}
@@ -686,14 +681,12 @@ func Test_gogit_Fetch(t *testing.T) {
 	_, commitB1 := testutil.CommitTestFiles(upstreamRepo)
 	_, commitB2 := testutil.CommitTestFiles(remoteRepo)
 
-	// get a repo object
-	ggRepoObject, isRepo := gg.IsRepository(t.Context(), clone)
-	if !isRepo {
+	if !gg.IsRepository(t.Context(), clone) {
 		panic("IsRepository() failed")
 	}
 
 	t.Run("fetching fetches all remotes", func(t *testing.T) {
-		err := gg.Fetch(t.Context(), stream.FromNil(), clone, ggRepoObject)
+		err := gg.Fetch(t.Context(), stream.FromNil(), clone)
 		if err != nil {
 			t.Error("Fetch() returned err != nil, want err = nil")
 		}
@@ -725,7 +718,7 @@ func Test_gogit_Fetch(t *testing.T) {
 	})
 
 	t.Run("fetching an up-to-date repo returns no error", func(t *testing.T) {
-		err := gg.Fetch(t.Context(), stream.FromNil(), clone, ggRepoObject)
+		err := gg.Fetch(t.Context(), stream.FromNil(), clone)
 		if err != nil {
 			t.Error("Fetch() returned err != nil, want err = nil")
 		}
@@ -757,14 +750,12 @@ func Test_gogit_Pull(t *testing.T) {
 	// create a second commit in the remote repo
 	_, commitB := testutil.CommitTestFiles(originRepo)
 
-	// get a repo object
-	ggRepoObject, isRepo := gg.IsRepository(t.Context(), clone)
-	if !isRepo {
+	if !gg.IsRepository(t.Context(), clone) {
 		panic("IsRepository() failed")
 	}
 
 	t.Run("pulling pulls a repository", func(t *testing.T) {
-		err := gg.Pull(t.Context(), stream.FromNil(), clone, ggRepoObject)
+		err := gg.Pull(t.Context(), stream.FromNil(), clone)
 		if err != nil {
 			t.Error("Pull() returned err != nil, want err = nil")
 		}
@@ -780,7 +771,7 @@ func Test_gogit_Pull(t *testing.T) {
 	})
 
 	t.Run("pulling an up-to-date repo returns no error", func(t *testing.T) {
-		err := gg.Pull(t.Context(), stream.FromNil(), clone, ggRepoObject)
+		err := gg.Pull(t.Context(), stream.FromNil(), clone)
 		if err != nil {
 			t.Error("Pull() returned err != nil, want err = nil")
 		}
@@ -827,12 +818,11 @@ func Test_gogit_GetBranches(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			ggRepoObject, isRepo := gg.IsRepository(t.Context(), tt.args.clonePath)
-			if !isRepo {
+			if !gg.IsRepository(t.Context(), tt.args.clonePath) {
 				panic("IsRepository() failed")
 			}
 
-			gotBranches, err := gg.GetBranches(t.Context(), tt.args.clonePath, ggRepoObject)
+			gotBranches, err := gg.GetBranches(t.Context(), tt.args.clonePath)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("gogit.GetBranches() error = %v, wantErr %v", err, tt.wantErr)
 				return
@@ -881,12 +871,11 @@ func Test_gogit_ContainsBranch(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			ggRepoObject, isRepo := gg.IsRepository(t.Context(), clone)
-			if !isRepo {
+			if !gg.IsRepository(t.Context(), clone) {
 				panic("IsRepository() failed")
 			}
 
-			gotContains, err := gg.ContainsBranch(t.Context(), clone, ggRepoObject, tt.args.branch)
+			gotContains, err := gg.ContainsBranch(t.Context(), clone, tt.args.branch)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("gogit.ContainsBranch() error = %v, wantErr %v", err, tt.wantErr)
 				return
@@ -927,12 +916,11 @@ func Test_gogit_IsDirty(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			ggRepoObject, isRepo := gg.IsRepository(t.Context(), tt.args.clonePath)
-			if !isRepo {
+			if !gg.IsRepository(t.Context(), tt.args.clonePath) {
 				panic("IsRepository() failed")
 			}
 
-			gotDirty, err := gg.IsDirty(t.Context(), tt.args.clonePath, ggRepoObject)
+			gotDirty, err := gg.IsDirty(t.Context(), tt.args.clonePath)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("gogit.IsDirty() error = %v, wantErr %v", err, tt.wantErr)
 				return
@@ -1005,12 +993,11 @@ func Test_gogit_IsSync(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			ggRepoObject, isRepo := gg.IsRepository(t.Context(), tt.args.clonePath)
-			if !isRepo {
+			if !gg.IsRepository(t.Context(), tt.args.clonePath) {
 				panic("IsRepository() failed")
 			}
 
-			gotSync, err := gg.IsSync(t.Context(), tt.args.clonePath, ggRepoObject)
+			gotSync, err := gg.IsSync(t.Context(), tt.args.clonePath)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("gogit.IsSync() error = %v, wantErr %v", err, tt.wantErr)
 				return
@@ -1044,13 +1031,13 @@ func Test_gogit_SHA256(t *testing.T) {
 		t.Fatalf("gogit.Clone() error = %v", err)
 	}
 
-	repoObj, isRepo := gg.IsRepository(t.Context(), clone)
-	if !isRepo {
-		t.Fatalf("gogit.IsRepository(%q) = false, want true", clone)
+	repoObj, err := gg.openRepo(clone)
+	if err != nil {
+		t.Fatalf("gogit.openRepo(%q) error = %v", clone, err)
 	}
 
 	// check remotes, branches, head ref, dirty, and sync status
-	remotes, err := gg.GetRemotes(t.Context(), clone, repoObj)
+	remotes, err := gg.getRemotes(clone, repoObj)
 	if err != nil {
 		t.Fatalf("gogit.GetRemotes() error = %v", err)
 	}
@@ -1058,7 +1045,7 @@ func Test_gogit_SHA256(t *testing.T) {
 		t.Errorf("gogit.GetRemotes() = %v, want map[origin:[%s]]", remotes, upstream)
 	}
 
-	headRef, err := gg.GetHeadRef(t.Context(), clone, repoObj)
+	headRef, err := gg.GetHeadRef(t.Context(), clone)
 	if err != nil {
 		t.Fatalf("gogit.GetHeadRef() error = %v", err)
 	}
@@ -1066,7 +1053,7 @@ func Test_gogit_SHA256(t *testing.T) {
 		t.Errorf("gogit.GetHeadRef() = empty, want branch name")
 	}
 
-	branches, err := gg.GetBranches(t.Context(), clone, repoObj)
+	branches, err := gg.GetBranches(t.Context(), clone)
 	if err != nil {
 		t.Fatalf("gogit.GetBranches() error = %v", err)
 	}
@@ -1074,38 +1061,38 @@ func Test_gogit_SHA256(t *testing.T) {
 		t.Errorf("gogit.GetBranches() = %v, want to contain %q", branches, headRef)
 	}
 
-	dirty, err := gg.IsDirty(t.Context(), clone, repoObj)
+	dirty, err := gg.IsDirty(t.Context(), clone)
 	if err != nil || dirty {
 		t.Errorf("gogit.IsDirty() = (%v, %v), want (false, nil)", dirty, err)
 	}
 
-	synced, err := gg.IsSync(t.Context(), clone, repoObj)
+	synced, err := gg.IsSync(t.Context(), clone)
 	if err != nil || !synced {
 		t.Errorf("gogit.IsSync() = (%v, %v), want (true, nil)", synced, err)
 	}
 
 	// commit upstream, fetch (now behind), then pull (back in sync)
 	_, commitB := testutil.CommitTestFiles(upstreamRepo)
-	if err := gg.Fetch(t.Context(), stream.FromNil(), clone, repoObj); err != nil {
+	if err := gg.Fetch(t.Context(), stream.FromNil(), clone); err != nil {
 		t.Fatalf("gogit.Fetch() error = %v", err)
 	}
 
-	synced, err = gg.IsSync(t.Context(), clone, repoObj)
+	synced, err = gg.IsSync(t.Context(), clone)
 	if err != nil || synced {
 		t.Errorf("gogit.IsSync() after upstream commit + fetch = (%v, %v), want (false, nil)", synced, err)
 	}
 
-	if err := gg.Pull(t.Context(), stream.FromNil(), clone, repoObj); err != nil {
+	if err := gg.Pull(t.Context(), stream.FromNil(), clone); err != nil {
 		t.Fatalf("gogit.Pull() error = %v", err)
 	}
 
-	synced, err = gg.IsSync(t.Context(), clone, repoObj)
+	synced, err = gg.IsSync(t.Context(), clone)
 	if err != nil || !synced {
 		t.Errorf("gogit.IsSync() after pull = (%v, %v), want (true, nil)", synced, err)
 	}
 
 	// check detached HEAD returns full 64-char SHA-256 hash
-	cloneRepo := repoObj.(*git.Repository)
+	cloneRepo := repoObj
 	wt, err := cloneRepo.Worktree()
 	if err != nil {
 		t.Fatalf("cloneRepo.Worktree() error = %v", err)
@@ -1114,7 +1101,7 @@ func Test_gogit_SHA256(t *testing.T) {
 		t.Fatalf("wt.Checkout(detached) error = %v", err)
 	}
 
-	detachedRef, err := gg.GetHeadRef(t.Context(), clone, repoObj)
+	detachedRef, err := gg.GetHeadRef(t.Context(), clone)
 	if err != nil {
 		t.Fatalf("gogit.GetHeadRef(detached) error = %v", err)
 	}

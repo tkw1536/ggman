@@ -39,7 +39,7 @@ type MockEnv struct {
 	remoteRoot string
 
 	vars     env.Variables
-	plumbing DevPlumbing
+	git DevGit
 
 	remoteCounter int
 }
@@ -63,8 +63,8 @@ func NewMockEnv(t *testing.T) *MockEnv {
 		localRoot:  local,
 		remoteRoot: remote,
 
-		plumbing: DevPlumbing{
-			Plumbing: gggit.NewPlumbing(),
+		git: DevGit{
+			Git: gggit.NewGoGit(),
 
 			SilenceStderr: true,
 			URLMap:        make(map[string]string),
@@ -97,7 +97,7 @@ func (mock *MockEnv) Resolve(path ...string) string {
 // If something goes wrong, calls panic().
 func (mock *MockEnv) Install(ctx context.Context, remote string, path ...string) string {
 	clonePath := mock.Resolve(path...)
-	err := mock.plumbing.Clone(ctx, stream.FromNil(), remote, clonePath)
+	err := mock.git.Clone(ctx, stream.FromNil(), remote, clonePath)
 	if err != nil {
 		panic(err)
 	}
@@ -128,7 +128,7 @@ func (mock *MockEnv) Register(remotes ...string) (repo *git.Repository, urls []s
 
 	// check that we have fresh remotes for all urls
 	for _, remote := range remotes {
-		if _, ok := mock.plumbing.URLMap[remote]; ok {
+		if _, ok := mock.git.URLMap[remote]; ok {
 			panic("Register: remote " + remote + " already registered")
 		}
 	}
@@ -149,7 +149,7 @@ func (mock *MockEnv) Register(remotes ...string) (repo *git.Repository, urls []s
 	for _, remote := range remotes {
 		fakePath := fakeRemotePath + suffix
 
-		mock.plumbing.URLMap[remote] = fakePath
+		mock.git.URLMap[remote] = fakePath
 		urls = append(urls, fakePath)
 
 		suffix += string(os.PathSeparator) + "."
@@ -182,7 +182,7 @@ func (mock *MockEnv) Run(t *testing.T, ctx context.Context, cmdFactory func(cont
 		cmp.Or(ctx, t.Context()),
 		env.Parameters{
 			Variables: mock.vars,
-			Plumbing:  mock.plumbing,
+			Git:       mock.git,
 			Workdir:   workdir,
 		},
 	)

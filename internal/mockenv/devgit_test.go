@@ -17,10 +17,10 @@ import (
 
 //spellchecker:words gogit tparallel paralleltest
 
-func TestDevPlumbing_Forward(t *testing.T) {
+func TestDevGit_Forward(t *testing.T) {
 	t.Parallel()
 
-	mp := &mockenv.DevPlumbing{URLMap: make(map[string]string)}
+	mp := &mockenv.DevGit{URLMap: make(map[string]string)}
 	mp.URLMap["forward-a"] = "backward-a"
 	mp.URLMap["forward-b"] = "backward-b"
 
@@ -37,7 +37,7 @@ func TestDevPlumbing_Forward(t *testing.T) {
 			t.Parallel()
 
 			if got := mp.Forward(tt.url); got != tt.want {
-				t.Errorf("DevPlumbing.Forward() = %v, want %v", got, tt.want)
+				t.Errorf("DevGit.Forward() = %v, want %v", got, tt.want)
 			}
 		})
 	}
@@ -46,15 +46,15 @@ func TestDevPlumbing_Forward(t *testing.T) {
 		t.Parallel()
 
 		if panics, _ := testlib.DoesPanic(func() { mp.Forward("does-not-exist") }); !panics {
-			t.Errorf("Expected DevPlumbing.Forward() to panic")
+			t.Errorf("Expected DevGit.Forward() to panic")
 		}
 	})
 }
 
-func TestDevPlumbing_Backward(t *testing.T) {
+func TestDevGit_Backward(t *testing.T) {
 	t.Parallel()
 
-	mp := &mockenv.DevPlumbing{URLMap: make(map[string]string)}
+	mp := &mockenv.DevGit{URLMap: make(map[string]string)}
 	mp.URLMap["forward-a"] = "backward-a"
 	mp.URLMap["forward-b"] = "backward-b"
 
@@ -71,7 +71,7 @@ func TestDevPlumbing_Backward(t *testing.T) {
 			t.Parallel()
 
 			if got := mp.Backward(tt.url); got != tt.want {
-				t.Errorf("DevPlumbing.Backward() = %v, want %v", got, tt.want)
+				t.Errorf("DevGit.Backward() = %v, want %v", got, tt.want)
 			}
 		})
 	}
@@ -80,19 +80,19 @@ func TestDevPlumbing_Backward(t *testing.T) {
 		t.Parallel()
 
 		if panics, _ := testlib.DoesPanic(func() { mp.Backward("does-not-exist") }); !panics {
-			t.Errorf("Expected DevPlumbing.Backward() to panic")
+			t.Errorf("Expected DevGit.Backward() to panic")
 		}
 	})
 }
 
-func Test_DevPlumbing_GetRemotes(t *testing.T) {
+func Test_DevGit_GetRemotes(t *testing.T) {
 	t.Parallel()
 
 	// This test has been adapted from Test_goGit_GetRemotes.
 
-	mp := &mockenv.DevPlumbing{
-		Plumbing: gggit.NewPlumbing(),
-		URLMap:   make(map[string]string),
+	mp := &mockenv.DevGit{
+		Git:    gggit.NewGoGit(),
+		URLMap: make(map[string]string),
 	}
 
 	// For this test we have three repositories:
@@ -144,56 +144,54 @@ func Test_DevPlumbing_GetRemotes(t *testing.T) {
 	t.Run("GetRemotes() on a repository with a single remote", func(t *testing.T) {
 		t.Parallel()
 
-		ggRepoObject, isRepo := mp.IsRepository(t.Context(), cloneA)
-		if !isRepo {
+		if !mp.IsRepository(t.Context(), cloneA) {
 			panic("IsRepository() failed")
 		}
 
-		wantRemotes := map[string][]string{
-			"origin": {mappedRemote},
+		wantRemotes := map[string]string{
+			"origin": mappedRemote,
 		}
-		remotes, err := mp.GetRemotes(t.Context(), cloneA, ggRepoObject)
+		remotes, err := mp.GetAllRemotes(t.Context(), cloneA)
 		if err != nil {
-			t.Error("GetRemotes() got err != nil, want err == nil")
+			t.Error("GetAllRemotes() got err != nil, want err == nil")
 		}
 
 		if !reflect.DeepEqual(remotes, wantRemotes) {
-			t.Errorf("GetRemotes() got remotes = %v, want remotes = %v", remotes, wantRemotes)
+			t.Errorf("GetAllRemotes() got remotes = %v, want remotes = %v", remotes, wantRemotes)
 		}
 	})
 
 	t.Run("GetRemotes() on a repository with more than one remote", func(t *testing.T) {
 		t.Parallel()
 
-		ggRepoObject, isRepo := mp.IsRepository(t.Context(), cloneB)
-		if !isRepo {
+		if !mp.IsRepository(t.Context(), cloneB) {
 			panic("IsRepository() failed")
 		}
 
-		wantRemotes := map[string][]string{
-			"upstream": {mappedRemote},
-			"origin":   {mappedCloneA},
+		wantRemotes := map[string]string{
+			"upstream": mappedRemote,
+			"origin":   mappedCloneA,
 		}
-		remotes, err := mp.GetRemotes(t.Context(), cloneB, ggRepoObject)
+		remotes, err := mp.GetAllRemotes(t.Context(), cloneB)
 		if err != nil {
-			t.Error("GetRemotes() got err != nil, want err == nil")
+			t.Error("GetAllRemotes() got err != nil, want err == nil")
 		}
 
 		if !reflect.DeepEqual(remotes, wantRemotes) {
-			t.Errorf("GetRemotes() got remotes = %v, want remotes = %v", remotes, wantRemotes)
+			t.Errorf("GetAllRemotes() got remotes = %v, want remotes = %v", remotes, wantRemotes)
 		}
 	})
 }
 
-//nolint:tparallel,paralleltest
-func Test_DevPlumbing_SetRemoteURLs(t *testing.T) {
+//nolint:tparallel
+func Test_DevGit_SetRemoteURLs(t *testing.T) {
 	t.Parallel()
 
 	// This test has been adapted from Test_gogit_SetRemoteURLs.
 
-	mp := &mockenv.DevPlumbing{
-		Plumbing: gggit.NewPlumbing(),
-		URLMap:   make(map[string]string),
+	mp := &mockenv.DevGit{
+		Git:    gggit.NewGoGit(),
+		URLMap: make(map[string]string),
 	}
 
 	// for this test we have two repositories:
@@ -217,70 +215,46 @@ func Test_DevPlumbing_SetRemoteURLs(t *testing.T) {
 		panic(err)
 	}
 
-	// get a repo object
-	ggRepoObject, isRepo := mp.IsRepository(t.Context(), clone)
-	if !isRepo {
+	if !mp.IsRepository(t.Context(), clone) {
 		panic("IsRepository() failed")
 	}
 
-	t.Run("setting existing remote with correct length", func(t *testing.T) {
-		urls := []string{"https://example.com"}
+	t.Run("updating existing remote", func(t *testing.T) {
+		mp.URLMap["https://origin.example"] = remote
+		err := mp.UpdateRemotes(t.Context(), clone, func(url, name string) (string, error) {
+			if name != "origin" {
+				t.Errorf("UpdateRemotes() got name = %q, want %q", name, "origin")
+			}
+			if url != "https://origin.example" {
+				t.Errorf("UpdateRemotes() got url = %q, want %q", url, "https://origin.example")
+			}
+			return "https://example.com", nil
+		})
+		if err != nil {
+			t.Errorf("UpdateRemotes() got err = %v, want nil", err)
+		}
+
+		cfg, err := repo.Remote("origin")
+		if err != nil {
+			panic(err)
+		}
+		gotURLs := cfg.Config().URLs
 		wantURLs := []string{"https://real.example.com"}
 
-		err := mp.SetRemoteURLs(t.Context(), clone, ggRepoObject, "origin", urls)
-		if err != nil {
-			t.Error("SetRemoteURLs() got err != nil, want err = nil")
-		}
-
-		cfg, err := repo.Remote("origin")
-		if err != nil {
-			panic(err)
-		}
-		gotURLs := cfg.Config().URLs
-
 		if !reflect.DeepEqual(gotURLs, wantURLs) {
-			t.Errorf("SetRemoteURLs() set urls = %v, want urls = %v", gotURLs, wantURLs)
-		}
-	})
-
-	t.Run("setting existing remote with incorrect length", func(t *testing.T) {
-		urls := []string{"https://example.com", "https://example2.com"}
-		wantURLs := []string{"https://real.example.com", "https://real.example2.com"}
-
-		err := mp.SetRemoteURLs(t.Context(), clone, ggRepoObject, "origin", urls)
-		if err == nil {
-			t.Error("SetRemoteURLs() got err = nil, want err != nil")
-		}
-
-		cfg, err := repo.Remote("origin")
-		if err != nil {
-			panic(err)
-		}
-		gotURLs := cfg.Config().URLs
-
-		if reflect.DeepEqual(gotURLs, wantURLs) {
-			t.Errorf("SetRemoteURLs() set urls = %v, did not want urls = %v", gotURLs, wantURLs)
-		}
-	})
-
-	t.Run("setting non-existent remote", func(t *testing.T) {
-		urls := []string{"https://example.com", "https://example2.com"}
-
-		err := mp.SetRemoteURLs(t.Context(), clone, ggRepoObject, "upstream", urls)
-		if err == nil {
-			t.Error("SetRemoteURLs() got err = nil, want err != nil")
+			t.Errorf("UpdateRemotes() set urls = %v, want urls = %v", gotURLs, wantURLs)
 		}
 	})
 }
 
-func Test_DevPlumbing_GetCanonicalRemote(t *testing.T) {
+func Test_DevGit_GetCanonicalRemote(t *testing.T) {
 	t.Parallel()
 
 	// This test has been adapted from Test_gogit_GetCanonicalRemote.
 
-	mp := &mockenv.DevPlumbing{
-		Plumbing: gggit.NewPlumbing(),
-		URLMap:   make(map[string]string),
+	mp := &mockenv.DevGit{
+		Git:    gggit.NewGoGit(),
+		URLMap: make(map[string]string),
 	}
 
 	// For this test we have three repositories:
@@ -327,59 +301,45 @@ func Test_DevPlumbing_GetCanonicalRemote(t *testing.T) {
 	t.Run("GetCanonicalRemote() on a repository with a single remote", func(t *testing.T) {
 		t.Parallel()
 
-		ggRepoObject, isRepo := mp.IsRepository(t.Context(), cloneA)
-		if !isRepo {
+		if !mp.IsRepository(t.Context(), cloneA) {
 			panic("IsRepository() failed")
 		}
 
-		wantName := "origin"
-		wantURLs := []string{mappedRemote}
-
-		name, urls, err := mp.GetCanonicalRemote(t.Context(), cloneA, ggRepoObject)
+		url, err := mp.GetRemote(t.Context(), cloneA, "")
 		if err != nil {
-			t.Error("GetCanonicalRemote() got err != nil, want err == nil")
+			t.Error("GetRemote() got err != nil, want err == nil")
 		}
 
-		if name != wantName {
-			t.Errorf("GetCanonicalRemote() got name = %v, want name = %v", name, wantName)
-		}
-		if !reflect.DeepEqual(urls, wantURLs) {
-			t.Errorf("GetCanonicalRemote() got urls = %v, want urls = %v", urls, wantURLs)
+		if url != mappedRemote {
+			t.Errorf("GetRemote() got url = %v, want url = %v", url, mappedRemote)
 		}
 	})
 
 	t.Run("GetCanonicalRemote() on a repository with more than a single remote", func(t *testing.T) {
 		t.Parallel()
 
-		ggRepoObject, isRepo := mp.IsRepository(t.Context(), cloneB)
-		if !isRepo {
+		if !mp.IsRepository(t.Context(), cloneB) {
 			panic("IsRepository() failed")
 		}
 
-		wantName := "origin"
-		wantURLs := []string{mappedCloneA}
-
-		name, urls, err := mp.GetCanonicalRemote(t.Context(), cloneB, ggRepoObject)
+		url, err := mp.GetRemote(t.Context(), cloneB, "")
 		if err != nil {
-			t.Error("GetCanonicalRemote() got err != nil, want err == nil")
+			t.Error("GetRemote() got err != nil, want err == nil")
 		}
 
-		if name != wantName {
-			t.Errorf("GetCanonicalRemote() got name = %v, want name = %v", name, wantName)
-		}
-		if !reflect.DeepEqual(urls, wantURLs) {
-			t.Errorf("GetCanonicalRemote() got urls = %v, want urls = %v", urls, wantURLs)
+		if url != mappedCloneA {
+			t.Errorf("GetRemote() got url = %v, want url = %v", url, mappedCloneA)
 		}
 	})
 }
 
-func Test_DevPlumbing_Clone(t *testing.T) {
+func Test_DevGit_Clone(t *testing.T) {
 	t.Parallel()
 
 	// This test has been adapted from Test_gogit_Clone.
-	mp := &mockenv.DevPlumbing{
-		Plumbing: gggit.NewPlumbing(),
-		URLMap:   make(map[string]string),
+	mp := &mockenv.DevGit{
+		Git:    gggit.NewGoGit(),
+		URLMap: make(map[string]string),
 	}
 
 	// create an initial remote repository, and add a new bogus commit to it.

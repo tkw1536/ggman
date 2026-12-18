@@ -67,8 +67,8 @@ func (env *Env) Normalization() path.Normalization {
 // Parameters represent additional parameters to create a new environment.
 type Parameters struct {
 	Variables
-	Workdir  string
-	Plumbing git.Plumbing
+	Workdir string
+	Git     git.Git
 }
 
 // NewEnv returns a new Env that fulfills the requirement r.
@@ -84,8 +84,13 @@ type Parameters struct {
 //
 // This function is untested.
 func NewEnv(r Requirement, params Parameters) (*Env, error) {
+	g := params.Git
+	if g == nil {
+		g = git.NewGit(params.PATH, params.PathExts())
+	}
+
 	env := &Env{
-		Git:     git.NewGitFromPlumbing(params.Plumbing, params.PATH, params.PathExts()),
+		Git:     g,
 		Vars:    params.Variables,
 		Filter:  NoFilter,
 		Workdir: params.Workdir,

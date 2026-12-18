@@ -12,20 +12,20 @@ import (
 
 //spellchecker:words gogit gitgit
 
-func TestNewGitFromPlumbing(t *testing.T) {
+func TestNewGit(t *testing.T) {
 	t.Parallel()
 
 	// create a temporary file
 	dir := testlib.TempDirAbs(t)
 
 	// no path => use a gogit
-	if _, isGogit := NewGitFromPlumbing(nil, "", []string{".exe"}).Plumbing().(*gogit); !isGogit {
-		t.Errorf("NewGitFromPlumbing: Expected *gogit")
+	if _, isGogit := NewGit("", []string{".exe"}).(gogit); !isGogit {
+		t.Errorf("NewGit: Expected gogit")
 	}
 
 	// path but no git => use a gogit
-	if _, isGogit := NewGitFromPlumbing(nil, dir, []string{".exe"}).Plumbing().(*gogit); !isGogit {
-		t.Errorf("NewGitFromPlumbing: Expected *gogit")
+	if _, isGogit := NewGit(dir, []string{".exe"}).(gogit); !isGogit {
+		t.Errorf("NewGit: Expected gogit")
 	}
 
 	if err := os.WriteFile(filepath.Join(dir, "git"), nil, os.ModePerm&0x111); err != nil {
@@ -36,7 +36,7 @@ func TestNewGitFromPlumbing(t *testing.T) {
 	}
 
 	// path with git => gitgit
-	if _, isGitgit := NewGitFromPlumbing(nil, dir, []string{".exe"}).Plumbing().(*gitgit); !isGitgit {
-		t.Errorf("NewGitFromPlumbing: Expected *gitgit")
+	if _, isGitgit := NewGit(dir, []string{".exe"}).(*gitgit); !isGitgit {
+		t.Errorf("NewGit: Expected *gitgit")
 	}
 }

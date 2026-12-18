@@ -97,17 +97,17 @@ func Test_gitgit_CloneFetchPull(t *testing.T) {
 		t.Fatalf("gitgit.Clone() error = %v", err)
 	}
 
-	if _, isRepo := gg.IsRepository(t.Context(), clonePath); !isRepo {
+	if !gg.IsRepository(t.Context(), clonePath) {
 		t.Fatalf("cloned path %q is not a git repository", clonePath)
 	}
 
 	// Add a new commit to the local remote repository, then fetch and pull.
 	testutil.CommitTestFiles(remoteRepo)
 
-	if err := gg.Fetch(t.Context(), stream.FromNil(), clonePath, nil); err != nil {
+	if err := gg.Fetch(t.Context(), stream.FromNil(), clonePath); err != nil {
 		t.Fatalf("gitgit.Fetch() error = %v", err)
 	}
-	if err := gg.Pull(t.Context(), stream.FromNil(), clonePath, nil); err != nil {
+	if err := gg.Pull(t.Context(), stream.FromNil(), clonePath); err != nil {
 		t.Fatalf("gitgit.Pull() error = %v", err)
 	}
 
@@ -126,7 +126,7 @@ func Test_gitgit_IsDirty(t *testing.T) {
 	repoPath, repo := testutil.NewTestRepo(t)
 	testutil.CommitTestFiles(repo)
 
-	dirty, err := gg.IsDirty(t.Context(), repoPath, nil)
+	dirty, err := gg.IsDirty(t.Context(), repoPath)
 	if err != nil {
 		t.Fatalf("gitgit.IsDirty() on clean repo error = %v", err)
 	}
@@ -153,7 +153,7 @@ func Test_gitgit_IsDirty(t *testing.T) {
 		t.Fatalf("WriteFile(%q) error = %v", trackedFile, err)
 	}
 
-	dirty, err = gg.IsDirty(t.Context(), repoPath, nil)
+	dirty, err = gg.IsDirty(t.Context(), repoPath)
 	if err != nil {
 		t.Fatalf("gitgit.IsDirty() on dirty repo error = %v", err)
 	}

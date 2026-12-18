@@ -46,7 +46,7 @@ func main() {
 	// build the parameters
 	params := env.Parameters{
 		Variables: env.ReadVariables(),
-		Plumbing:  nil,
+		Git:       nil,
 		Workdir:   "",
 	}
 

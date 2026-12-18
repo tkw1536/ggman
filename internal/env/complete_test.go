@@ -34,7 +34,7 @@ func TestEnv_CompletePattern(t *testing.T) {
 	makeRepo("server.com", "user", "repo")
 
 	environment := &env.Env{
-		Git:    git.NewGitFromPlumbing(nil, "", nil),
+		Git:    git.NewGit("", nil),
 		Root:   root,
 		Filter: env.NoFilter,
 	}

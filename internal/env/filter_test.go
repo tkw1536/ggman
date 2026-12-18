@@ -254,7 +254,7 @@ func TestPatternFilter_Score(t *testing.T) {
 				t.Context(),
 				&env.Env{
 					Root: root,
-					Git:  git.NewGitFromPlumbing(nil, "", nil),
+					Git:  git.NewGit("", nil),
 				},
 				testutil.ToOSPath(tt.args.clonePath),
 			); got != tt.want {
