@@ -190,4 +190,3 @@ func (gg *gitgit) IsDirty(ctx context.Context, clonePath string) (dirty bool, er
 	}
 	return false, nil
 }
-

@@ -38,8 +38,8 @@ type MockEnv struct {
 	localRoot  string
 	remoteRoot string
 
-	vars     env.Variables
-	git DevGit
+	vars env.Variables
+	git  DevGit
 
 	remoteCounter int
 }
