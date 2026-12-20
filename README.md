@@ -544,6 +544,7 @@ Command `Long` descriptions follow these conventions:
 - add improved branding & a logo image
 - upgrade to experimental `go-git` v6
 	- support for `sha256` repositories
+- update to `gogenlicense` v2
 - internal improvements
 
 ### 1.30.0 (Released [Dec 9 2026](https://github.com/tkw1536/ggman/releases/tag/v1.30.0))
