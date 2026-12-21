@@ -14,7 +14,7 @@
 	</sup>
 </p>
 
-<!-- spellchecker:words agy cspec fnmatch ggagy ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk Letta localgodoc PATHEXT pflag pkglib POSIX reclone shellrc struct subpackage testutil Unported unsynced worktree wrld hostnames -->
+<!-- spellchecker:words agy cspec fnmatch ggagy ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk Letta localgodoc PATHEXT pflag pkglib POSIX reclone shellrc struct subpackage testutil Unported unsynced worktree wrld hostnames gogenlicense -->
 
 ## What Is ggman?
 
