@@ -14,7 +14,8 @@
 	</sup>
 </p>
 
-<!-- spellchecker:words agy cspec fnmatch ggagy ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk Letta localgodoc PATHEXT pflag pkglib POSIX reclone shellrc struct subpackage testutil Unported unsynced worktree wrld hostnames gogenlicense -->
+<!-- spellchecker:words agy cspec fnmatch ggagy ggcd ggclone ggcode ggcursor ggdo ggman ggnorm ggroot ggshow godoc gopath goprogram janezicmatej jessevdk Letta localgodoc PATHEXT pflag pkglib POSIX reclone shellrc struct subpackage testutil Unported unsynced worktree wrld hostnames gogenlicense MITNC-->
+
 
 ## What Is ggman?
 
@@ -542,6 +543,7 @@ Command `Long` descriptions follow these conventions:
 ### 1.31.0 (Upcoming)
 
 - add improved branding & a logo image
+- change license to `MITNC-1.0`
 - upgrade to experimental `go-git` v6
 	- support for `sha256` repositories
 - update to `gogenlicense` v2
@@ -907,5 +909,5 @@ Command `Long` descriptions follow these conventions:
 
 ## LICENSE
 
-`ggman` (with the exception of the project logo and related images under `assets/`) is licensed under the terms of the MIT LICENSE, see [LICENSE](LICENSE). 
+`ggman` (with the exception of the project logo and related images under `assets/`) is licensed under the terms of the MITNC-1.0 license, see [LICENSE](LICENSE). 
 To view accompanying license information use `ggman license`. 

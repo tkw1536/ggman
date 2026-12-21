@@ -40,7 +40,7 @@ ggman -- A golang script that can manage multiple git repositories locally
 https://go.tkw01536.de/ggman
 
 ================================================================================
-ggman is licensed under the terms of the MIT License:
+ggman is licensed under the terms of the MITNC-1.0 license:
 
 %s
 ================================================================================
