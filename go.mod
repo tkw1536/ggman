@@ -6,10 +6,10 @@ require (
 	al.essio.dev/pkg/shellescape v1.6.1
 	github.com/danwakefield/fnmatch v0.0.0-20160403171240-cbb64ac3d964
 	github.com/go-git/go-git/v6 v6.0.0-beta.2
-	github.com/lithammer/fuzzysearch v1.1.9
+	github.com/lithammer/fuzzysearch v1.1.10
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
 	github.com/spf13/cobra v1.10.2
-	github.com/yuin/goldmark v1.8.7
+	github.com/yuin/goldmark v1.8.8
 	go.tkw01536.de/pkglib v0.0.0-20261221110909-6076aca4b094
 )
 
@@ -223,7 +223,7 @@ require (
 	go.uber.org/multierr v1.11.0 // indirect
 	go.uber.org/zap v1.28.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f // indirect
 	golang.org/x/exp/typeparams v0.0.0-20260820142414-ca536658362e // indirect
 	golang.org/x/mod v0.44.0 // indirect
