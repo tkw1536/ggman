@@ -8,7 +8,7 @@ import (
 	"go.tkw01536.de/ggman"
 )
 
-//spellchecker:words wrapcheck
+//spellchecker:words wrapcheck MITNC
 
 func NewLicenseCommand() *cobra.Command {
 	impl := new(license)
@@ -36,7 +36,7 @@ func (license) Exec(cmd *cobra.Command, args []string) error {
 }
 
 const stringLicenseInfo = `
-ggman -- A golang script that can manage multiple git repositories locally
+ggman -- A Go CLI tool to manage all your Git repositories.
 https://go.tkw01536.de/ggman
 
 ================================================================================
