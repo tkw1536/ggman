@@ -510,8 +510,10 @@ go.tkw01536.de/go-check-spellchecker v0.0.0-20260823164802-e702fb91d68d h1:fxZOn
 go.tkw01536.de/go-check-spellchecker v0.0.0-20260823164802-e702fb91d68d/go.mod h1:jktsP3x+w5xzmdgAP0hieyN/+dEGxThHYzgXkkE1A5s=
 go.tkw01536.de/gogenlicense/v2 v2.1.0 h1:ZF94DvjXE6B48y6xxwR0maKH0mInKfcUhx+VZtiYAOc=
 go.tkw01536.de/gogenlicense/v2 v2.1.0/go.mod h1:mmU3IE4yWz897DFDXh5xzVs4ha2j83rJEKr5YQFjqZc=
-go.tkw01536.de/pkglib v0.0.0-20260902070906-3b64e527c1f6 h1:mSIw7wHhMbiC/Nllbax0gn/ZJEQ76iWrrLhVYpeL9yA=
-go.tkw01536.de/pkglib v0.0.0-20260902070906-3b64e527c1f6/go.mod h1:XczumSAkk/03A/3r9Rv9w/A9Xdo0H3m3/0zEk/sKG2A=
+go.tkw01536.de/gogenlicense/v2 v2.2.0 h1:4zySsboINB6Nje0/WVN8+URYSttuRC4Az7EVz7j6Sc8=
+go.tkw01536.de/gogenlicense/v2 v2.2.0/go.mod h1:mmU3IE4yWz897DFDXh5xzVs4ha2j83rJEKr5YQFjqZc=
+go.tkw01536.de/pkglib v0.0.0-20261221110909-6076aca4b094 h1:Eelc5/bCC7HEx4cN2kVaR88duz8fKOIGII1ePS07Fi0=
+go.tkw01536.de/pkglib v0.0.0-20261221110909-6076aca4b094/go.mod h1:XczumSAkk/03A/3r9Rv9w/A9Xdo0H3m3/0zEk/sKG2A=
 go.uber.org/goleak v1.3.0 h1:2K3zAYmnTNqV73imy9J1T3WC+gmCePx2hEGkimedGto=
 go.uber.org/goleak v1.3.0/go.mod h1:CoHD4mav9JJNrW/WLlf7HGZPjdw8EucARQHekz1X6bE=
 go.uber.org/multierr v1.11.0 h1:blXXJkSxSSfBVBlC76pxqeO+LN3aDfLQo+309xJstO0=
